@@ -2,16 +2,16 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-    <meta name="site-build" content="20261209235334">
+    <meta name="site-build" content="20261210000808">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SHARE-META -->
-    <meta name="description" content="Tidy the Lab: a small drag-and-drop game from SMS Laboratory, Hannam University. 흩어진 연구실 장비를 제자리에 정리하는 미니 게임.">
+    <meta name="description" content="Tidy the Lab: a small tap-and-sort game from SMS Laboratory, Hannam University. 흩어진 연구실 물건을 분류하는 미니 게임.">
     <link rel="canonical" href="https://sms-lab.hnu.kr/tidy-lab.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SMS Laboratory">
     <meta property="og:locale" content="ko_KR">
-    <meta property="og:title" content="Tidy the Lab | SMS Laboratory">
-    <meta property="og:description" content="Tidy the Lab: a small drag-and-drop game from SMS Laboratory, Hannam University. 흩어진 연구실 장비를 제자리에 정리하는 미니 게임.">
+    <meta property="og:title" content="Sort the pile | SMS Laboratory">
+    <meta property="og:description" content="Tidy the Lab: a small tap-and-sort game from SMS Laboratory, Hannam University. 흩어진 연구실 물건을 분류하는 미니 게임.">
     <meta property="og:url" content="https://sms-lab.hnu.kr/tidy-lab.html">
     <meta property="og:image" content="https://sms-lab.hnu.kr/img/og-image-v3.png">
     <meta property="og:image:width" content="1200">
@@ -23,106 +23,14 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#0D2341">
     <!-- /SHARE-META -->
-  <title>Tidy the Lab | SMS Laboratory</title>
+  <title>Sort the pile | SMS Laboratory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css?v=20261123L205423">
-  <style>
-    .tidy-page { --ink:#0D2341; --crimson:#D23A4E; --blue:#2F63D8; --display:'Bricolage Grotesque','Pretendard Variable','Pretendard',sans-serif; background:#fff; }
-    .tl-wrap { max-width:1060px; margin:0 auto; padding:64px 28px 96px; }
-    .tl-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:32px; align-items:end; margin-bottom:28px; }
-    .tl-head h2 { margin:0 0 12px; padding:0; border:0; color:var(--ink); font-family:var(--display); font-size:clamp(2rem,4vw,3rem); font-weight:800; letter-spacing:-.035em; line-height:1.04; }
-    .tl-head p { margin:0; color:#3F5167; line-height:1.65; }
-    .tl-head .ko { margin-top:2px; color:#8592A3; font-size:.92rem; }
-    .tl-stats { display:grid; grid-template-columns:repeat(3,auto); margin:0; border-top:2px solid var(--ink); }
-    .tl-stats div { min-width:92px; padding:12px 20px 0 0; }
-    .tl-stats div + div { padding-left:20px; border-left:1px solid #E6EBF1; }
-    .tl-stats dt { color:#66809A; font-size:.78rem; font-weight:700; }
-    .tl-stats dd { margin:2px 0 0; color:var(--ink); font-family:var(--display); font-size:1.6rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15; }
+  <link rel="stylesheet" href="tidy/tidy.css?v=2">
 
-    .tl-bar { display:flex; justify-content:space-between; align-items:stretch; gap:16px; margin-bottom:14px; }
-    .tl-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:1; border:1px solid #DCE5EF; border-radius:14px; overflow:hidden; }
-    .tl-tab { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; align-items:center; padding:10px 16px; border:0; background:#fff; color:#34465A; font:inherit; text-align:left; cursor:pointer; transition:background .2s,color .2s; }
-    .tl-tab + .tl-tab { border-left:1px solid #DCE5EF; }
-    .tl-tab .n { grid-row:span 2; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#EEF2F6; color:#55718E; font-size:.8rem; font-weight:800; }
-    .tl-tab b { font-size:.95rem; font-weight:700; line-height:1.3; }
-    .tl-tab small { color:#8592A3; font-size:.8rem; line-height:1.3; }
-    .tl-tab:hover { background:#F5F8FB; }
-    .tl-tab[aria-selected="true"] { background:var(--ink); color:#fff; }
-    .tl-tab[aria-selected="true"] .n { background:var(--crimson); color:#fff; }
-    .tl-tab[aria-selected="true"] small { color:#9FB4D3; }
-    .tl-tab.is-done .n { background:#DDEBDF; color:#2E7D4F; }
-    .tl-tab[aria-selected="true"].is-done .n { background:var(--crimson); color:#fff; }
-    .tl-tab:focus-visible, .tl-reset:focus-visible, .tl-btn:focus-visible { outline:3px solid #8CB4FF; outline-offset:2px; }
-    .tl-reset { display:grid; align-content:center; padding:0 18px; border:1px solid #DCE5EF; border-radius:14px; background:#fff; color:var(--ink); font:inherit; font-size:.92rem; font-weight:700; line-height:1.3; cursor:pointer; transition:background .2s,border-color .2s; }
-    .tl-reset .ko { color:#8592A3; font-size:.78rem; font-weight:600; }
-    .tl-reset:hover { background:#F1F6FB; border-color:#9FB4D3; }
-
-    .tl-stage { position:relative; border:1px solid #E3E9F0; border-radius:20px; overflow:hidden; background:#fff; }
-    .tl-stage svg { display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; font-family:'Pretendard Variable','Pretendard',sans-serif; }
-    .tl-stage .it:focus-visible { filter:url(#tl-focus); }
-    .tl-stage .ghost [fill]:not([fill="none"]) { fill:var(--g,#D3DCE7); }
-    .tl-stage .ghost * { stroke:var(--g,#D3DCE7); stroke-width:5px; }
-    .tl-stage .ghost text { display:none; }
-    .tl-stage .slot.hot .ghost { --g:#B9CBE0; }
-    .tl-stage .slot-label { fill:#55718E; font-weight:700; }
-    .tl-stage .slot-label tspan.k { fill:#8B9AAB; font-weight:600; }
-    .tl-stage .slot.filled .slot-label { fill:var(--ink); }
-    .tl-stage .slot.filled .slot-label tspan.k { fill:#55718E; }
-    .tl-stage .pop { animation:tl-pop .45s ease-out; transform-box:fill-box; transform-origin:center; }
-    @keyframes tl-pop { 0% { transform:scale(1); } 40% { transform:scale(1.06); } 100% { transform:scale(1); } }
-
-    .tl-done { position:absolute; inset:0; display:grid; place-items:center; padding:20px; background:rgba(13,35,65,.38); }
-    .tl-done[hidden] { display:none; }
-    .tl-done-card { width:min(420px,100%); padding:30px 30px 26px; border-radius:20px; background:#fff; box-shadow:0 30px 60px -30px rgba(13,35,65,.6); }
-    .tl-done-room { margin:0 0 6px; color:#66809A; font-size:.86rem; font-weight:700; }
-    .tl-done-card h3 { margin:0; color:var(--ink); font-family:var(--display); font-size:2.2rem; font-weight:800; letter-spacing:-.035em; line-height:1.05; }
-    .tl-done-ko { margin:6px 0 0; color:#8592A3; font-size:.92rem; }
-    .tl-done-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:22px 0; border-top:2px solid var(--ink); border-bottom:1px solid #E6EBF1; }
-    .tl-done-stats div { padding:10px 0 12px; }
-    .tl-done-stats div + div { padding-left:16px; border-left:1px solid #E6EBF1; }
-    .tl-done-stats dt { color:#66809A; font-size:.76rem; font-weight:700; }
-    .tl-done-stats dd { margin:2px 0 0; color:var(--ink); font-size:1.25rem; font-weight:800; font-variant-numeric:tabular-nums; }
-    .tl-done-stats dd.new { color:var(--crimson); }
-    .tl-done-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .tl-btn { display:grid; align-content:center; min-height:54px; padding:8px 14px; border:1px solid #D5DFEA; border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:.95rem; font-weight:700; line-height:1.3; cursor:pointer; text-align:center; transition:background .2s; }
-    .tl-btn .ko { color:#8592A3; font-size:.78rem; font-weight:600; }
-    .tl-btn:hover { background:#F1F6FB; }
-    .tl-btn-main { border-color:var(--ink); background:var(--ink); color:#fff; }
-    .tl-btn-main .ko { color:#9FB4D3; }
-    .tl-btn-main:hover { background:#1A3560; }
-    .tl-tip { margin:14px 0 0; color:#8592A3; font-size:.84rem; }
-    .tl-tip .ko { margin-left:8px; }
-
-    .tl-stage .it { cursor:pointer; transition:transform .42s cubic-bezier(.2,.8,.25,1), opacity .42s; outline:none; -webkit-tap-highlight-color:transparent; }
-    .tl-stage .it.nofx { transition:none; }
-    .tl-stage .it.taken { pointer-events:none; }
-    .tl-stage .it.into { opacity:0; transition:transform .42s cubic-bezier(.4,0,.2,1), opacity .25s .2s; }
-    .tl-stage .it:focus-visible { filter:url(#tl-focus); }
-    .tl-stage .bin.flash > rect:first-child { animation:tl-flash .7s ease-out; }
-    @keyframes tl-flash { 0% { fill:#E7EFFB; } 100% { fill:#fff; } }
-    .tl-done-actions.one { grid-template-columns:1fr; }
-    .tl-btn[hidden] { display:none; }
-    @media (max-width:760px) {
-      .tl-wrap { padding:44px 20px 72px; }
-      .tl-head { grid-template-columns:1fr; gap:22px; }
-      .tl-stats div { min-width:0; }
-      .tl-bar { flex-direction:column; gap:10px; }
-      .tl-tab { grid-template-columns:1fr; justify-items:center; padding:10px 6px; text-align:center; row-gap:4px; }
-      .tl-tab .n { grid-row:auto; }
-      .tl-tab b { font-size:.84rem; }
-      .tl-tab small { font-size:.74rem; }
-      .tl-reset { grid-auto-flow:column; justify-content:center; gap:8px; align-items:baseline; padding:11px 18px; }
-      .tl-tip { display:none; }
-      .tl-done-card { padding:24px 22px 22px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .tl-stage .it { transition:none; }
-      .tl-stage .pop { animation:none; }
-    }
-  </style>
   <script src="nav.js?v=18" defer></script>
 </head>
 <body>
@@ -154,34 +62,31 @@
   <div class="page-banner">
     <nav class="eyebrow crumbs" aria-label="Breadcrumb"><a href="index.html">SMS Lab</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Tidy the Lab</span></nav>
     <h1>Tidy the Lab</h1>
-    <p class="subtitle">흩어진 연구실 장비를 제자리에 정리하는 미니 게임</p>
+    <p class="subtitle">흩어진 연구실 물건을 정리하는 미니 게임</p>
   </div>
 
   <section class="tl-wrap" aria-labelledby="tl-heading">
-    <div class="tl-head">
-      <div>
-        <h2 id="tl-heading">A place for everything.</h2>
-        <p><span class="nb">Tap an item to pick it up.</span> <span class="nb">Matching items go into their bin;</span> <span class="nb">the rest wait in five slots.</span> <span class="nb">Don&rsquo;t let the slots fill up.</span></p>
-        <p class="ko"><span class="nb">물건을 누르면 같은 종류의 바구니로 들어가고,</span> <span class="nb">나머지는 대기 칸에 놓입니다.</span> <span class="nb">대기 칸 5개가 다 차기 전에 정리하세요.</span></p>
-      </div>
+    <div class="tl-info">
+      <div class="tl-mode" role="navigation" aria-label="Game"><a href="tidy-lab.html" aria-current="page"><b>Sort the pile</b><small>분류하기</small></a><a href="fill-lab.html"><b>Fill the room</b><small>채우기</small></a></div>
+      <h2 id="tl-heading">Sort the pile.</h2>
+      <p><span class="nb">Tap an item to pick it up.</span> <span class="nb">Matching items go into their bin;</span> <span class="nb">the rest wait in five slots.</span> <span class="nb">Don&rsquo;t let the slots fill up.</span></p>
+      <p class="ko"><span class="nb">물건을 누르면 같은 종류의 바구니로 들어가고,</span> <span class="nb">나머지는 대기 칸에 놓입니다.</span> <span class="nb">대기 칸 5개가 다 차기 전에 정리하세요.</span></p>
       <dl class="tl-stats" aria-live="polite">
         <div><dt>Time</dt><dd id="tl-time">0:00</dd></div>
-        <div><dt>Cleared</dt><dd id="tl-count">0 / 12</dd></div>
+        <div><dt>Cleared</dt><dd id="tl-count">0</dd></div>
         <div><dt>Best</dt><dd id="tl-best">–</dd></div>
       </dl>
-    </div>
-
-    <div class="tl-bar">
       <div class="tl-tabs" role="tablist" aria-label="Rooms"></div>
       <button type="button" class="tl-reset" id="tl-reset">Reshuffle<span class="ko">다시 섞기</span></button>
+      <p class="tl-tip"><span class="nb">Keyboard: Tab to an item, Enter to pick it up.</span> <span class="nb">키보드: Tab으로 선택, Enter로 집기</span></p>
     </div>
 
     <div class="tl-stage" id="tl-stage">
-      <svg id="tl-svg" role="application" aria-label="Tidy the Lab game board"></svg>
+      <svg id="tl-svg" role="application" aria-label="Sort the pile game"></svg>
       <div class="tl-done" id="tl-done" hidden>
         <div class="tl-done-card" role="dialog" aria-labelledby="tl-done-title">
           <p class="tl-done-room" id="tl-done-room"></p>
-          <h3 id="tl-done-title">Tidy.</h3>
+          <h3 id="tl-done-title"></h3>
           <p class="tl-done-ko" id="tl-done-ko"></p>
           <dl class="tl-done-stats">
             <div><dt>Time</dt><dd id="tl-done-time"></dd></div>
@@ -189,13 +94,11 @@
             <div><dt>Best</dt><dd id="tl-done-best"></dd></div>
           </dl>
           <div class="tl-done-actions" id="tl-done-actions">
-            <button type="button" class="tl-btn tl-btn-main" id="tl-next"></button>
-            <button type="button" class="tl-btn" id="tl-again">Play again<span class="ko">다시 하기</span></button>
+            <button type="button" class="tl-btn tl-btn-main" id="tl-next"></button><button type="button" class="tl-btn" id="tl-again">Play again<span class="ko">다시 하기</span></button>
           </div>
         </div>
       </div>
     </div>
-    <p class="tl-tip"><span class="nb">Keyboard: Tab to an item, Enter to pick it up.</span> <span class="nb ko">키보드: Tab으로 선택, Enter로 집기</span></p>
   </section>
 </main>
 <footer>
@@ -249,292 +152,7 @@
         </p>
     </div>
 </footer>
-<script>
-(function () {
-  var NS = 'http://www.w3.org/2000/svg';
-  var INK = '#0D2341', ST = '#E6EBF1', M2 = '#B9C5D3', M3 = '#8FA0B4', CR = '#D23A4E', BL = '#2F63D8', AM = '#E9A23B', LB = '#7FA9E6',
-      CO = '#CFD3D8', COT = '#E3E6EA', COS = '#B3B9C0', SP = '#A9B0B8';
-  var S = ' stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
-  function speck(pts) { return pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (p[2] || 1.8) + '" fill="' + SP + '"/>'; }).join(''); }
-
-  // ---------- 그림: 원점 기준, [그림 함수, 폭, 높이, 색 목록] ----------
-  var ART = {
-    cyl: [function () {
-      return '<rect x="-32" y="-65" width="64" height="130" fill="' + CO + '"' + S + '/>' +
-        '<ellipse cx="0" cy="65" rx="32" ry="10" fill="' + CO + '"' + S + '/>' +
-        '<rect x="-30.7" y="-62" width="61.4" height="126" fill="' + CO + '"/>' +
-        '<ellipse cx="0" cy="-65" rx="32" ry="10" fill="' + COT + '"' + S + '/>' +
-        speck([[-16, -30], [10, -14], [-6, 8], [18, 30], [-18, 44], [4, 52], [14, -44, 1.4], [-10, -50, 1.4], [20, 2, 1.4]]);
-    }, 70, 156],
-    cube: [function () {
-      return '<g transform="translate(-3,-2)"><path d="M-45 -30 H35 L51 -46 H-29Z" fill="' + COT + '"' + S + '/>' +
-        '<path d="M35 -30 L51 -46 V34 L35 50Z" fill="' + COS + '"' + S + '/>' +
-        '<rect x="-45" y="-30" width="80" height="80" fill="' + CO + '"' + S + '/>' +
-        speck([[-28, -10], [-4, 4], [18, -16], [-20, 30], [10, 34], [24, 18, 1.4], [-34, 12, 1.4]]) + '</g>';
-    }, 100, 100],
-    beaker: [function (c) {
-      var body = 'M-38 -58 L-46 -66 H42 L38 -58 V44 Q38 62 20 62 H-20 Q-38 62 -38 44Z';
-      return '<path d="' + body + '" fill="#F3F7FB"/>' +
-        '<path d="M-38 -2 H38 V44 Q38 62 20 62 H-20 Q-38 62 -38 44Z" fill="' + c + '" opacity=".85"/>' +
-        '<path d="M-38 -2 H38" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/>' +
-        '<path d="M14 -42 H30 M20 -28 H30 M14 -14 H30" stroke="' + INK + '" stroke-width="1.6" fill="none"/>' +
-        '<path d="' + body + '" fill="none"' + S + '/>';
-    }, 94, 132, [BL, CR, LB, AM]],
-    helmet: [function (c) {
-      return '<path d="M-78 18 Q-78 -62 0 -62 Q78 -62 78 18Z" fill="' + c + '"' + S + '/>' +
-        '<path d="M-14 -61 Q-18 -20 -16 18 M14 -61 Q18 -20 16 18" stroke="' + INK + '" stroke-width="1.8" fill="none" opacity=".55"/>' +
-        '<path d="M-100 18 H100 Q106 34 90 38 H-90 Q-106 34 -100 18Z" fill="' + c + '"' + S + '/>';
-    }, 210, 104, ['#F4F6F8', BL, CR, AM]],
-    goggles: [function (c) {
-      return '<path d="M-112 -2 H112" stroke="' + c + '" stroke-width="12" stroke-linecap="round" fill="none"/>' +
-        '<rect x="-82" y="-34" width="164" height="64" rx="28" fill="' + INK + '"' + S + '/>' +
-        '<rect x="-72" y="-24" width="62" height="44" rx="18" fill="#CFE0F5"/><rect x="10" y="-24" width="62" height="44" rx="18" fill="#CFE0F5"/>' +
-        '<path d="M-60 -14 L-44 -14 M22 -14 L38 -14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>';
-    }, 236, 70, [INK, BL, CR, M3]],
-    spool: [function (c) {
-      return '<g transform="translate(-21,0)"><path d="M44 0 C70 0 76 40 100 40" stroke="' + c + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="0" r="58" fill="' + ST + '"' + S + '/><circle cx="0" cy="0" r="44" fill="' + c + '"' + S + '/>' +
-        '<circle cx="0" cy="0" r="37" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/><circle cx="0" cy="0" r="30" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>' +
-        '<circle cx="0" cy="0" r="19" fill="' + ST + '"' + S + '/><circle cx="0" cy="0" r="7" fill="#fff"' + S + '/></g>';
-    }, 164, 120, [CR, BL, INK, AM]],
-    notebook: [function (c) {
-      return '<rect x="-56" y="-72" width="112" height="144" rx="7" fill="' + c + '"' + S + '/>' +
-        '<rect x="-30" y="-44" width="70" height="32" rx="3" fill="#fff"/>' +
-        '<text x="5" y="-23" text-anchor="middle" font-size="12" font-weight="800" fill="' + INK + '">LAB NOTE</text>' +
-        '<line x1="40" y1="-72" x2="40" y2="72" stroke="' + (c === CR ? INK : CR) + '" stroke-width="4"/>' +
-        [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<circle cx="-46" cy="' + (-60 + i * 15) + '" r="3.2" fill="' + M2 + '"/>'; }).join('');
-    }, 116, 148, [INK, BL, CR, '#3E5A7A']],
-    gauge: [function () {
-      var p = 'M-52 -22', y = -22;
-      for (var i = 0; i < 8; i++) { p += (i % 2 ? ' H-52' : ' H14'); if (i < 7) { y += 6.3; p += ' V' + y.toFixed(1); } }
-      return '<g transform="translate(-25,0)"><rect x="-70" y="-36" width="112" height="72" rx="4" fill="#F2E2BC"' + S + '/>' +
-        '<path d="' + p + '" stroke="' + CR + '" stroke-width="2" fill="none" stroke-linejoin="round"/>' +
-        '<rect x="20" y="-26" width="14" height="14" rx="2" fill="' + CR + '"/><rect x="20" y="10" width="14" height="14" rx="2" fill="' + CR + '"/>' +
-        '<path d="M14 -22 H20 M14 22 H20" stroke="' + CR + '" stroke-width="2" fill="none"/>' +
-        '<path d="M34 -19 C70 -19 80 -34 122 -34 M34 17 C70 17 84 30 122 30" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
-    }, 196, 76],
-    spanner: [function () {
-      return '<rect x="-74" y="-10" width="148" height="20" rx="4" fill="' + ST + '"' + S + '/>' +
-        '<path d="M-68 -12 L-80 -25 L-104 -28 L-118 -14 L-100 -9 L-100 9 L-118 14 L-104 28 L-80 25 L-68 12Z" fill="' + ST + '"' + S + '/>' +
-        '<path fill-rule="evenodd" d="M117 0 A25 25 0 1 1 67 0 A25 25 0 1 1 117 0Z M104 0 A12 12 0 1 0 80 0 A12 12 0 1 0 104 0Z" fill="' + ST + '"' + S + '/>' +
-        '<line x1="-40" y1="0" x2="40" y2="0" stroke="' + M2 + '" stroke-width="3"/>';
-    }, 240, 60],
-    trowel: [function (c) {
-      return '<path d="M-118 0 Q-70 -40 16 -40 L16 40 Q-70 40 -118 0Z" fill="' + ST + '"' + S + '/>' +
-        '<path d="M16 -7 H40 L46 0 L40 7 H16Z" fill="' + M2 + '"' + S + '/>' +
-        '<rect x="44" y="-14" width="76" height="28" rx="14" fill="' + c + '"' + S + '/>';
-    }, 242, 84, [CR, BL, INK, AM]],
-    meter: [function (c) {
-      return '<rect x="-48" y="-72" width="96" height="144" rx="12" fill="' + c + '"' + S + '/>' +
-        '<rect x="-34" y="-58" width="68" height="32" rx="4" fill="#E8EEF6"' + S + '/>' +
-        '<text x="0" y="-36" text-anchor="middle" font-size="17" font-weight="800" fill="' + INK + '">0.682</text>' +
-        '<circle cx="0" cy="10" r="22" fill="' + ST + '"' + S + '/>' +
-        '<line x1="0" y1="10" x2="12" y2="-6" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="-24" cy="52" r="6" fill="' + INK + '"/><circle cx="0" cy="52" r="6" fill="' + INK + '"/><circle cx="24" cy="52" r="6" fill="' + (c === CR ? '#fff' : CR) + '"/>';
-    }, 100, 148, [BL, AM, CR, '#3E5A7A']]
-  };
-  var NAME = {
-    cyl: ['Cylinders', '원주형 공시체'], cube: ['Cubes', '정육면체 공시체'], beaker: ['Beakers', '비커'], helmet: ['Hard hats', '안전모'],
-    goggles: ['Goggles', '보안경'], spool: ['Wire spools', '리드선'], notebook: ['Lab notes', '연구 노트'], gauge: ['Strain gauges', '변형률 게이지'],
-    spanner: ['Spanners', '스패너'], trowel: ['Trowels', '흙손'], meter: ['Multimeters', '멀티미터']
-  };
-  var LEVELS = [
-    { key: 'r1', en: 'Quick tidy', ko: '가볍게 정리', cats: 4, per: 3 },
-    { key: 'r2', en: 'Busy week', ko: '바쁜 한 주', cats: 6, per: 4 },
-    { key: 'r3', en: 'Deadline eve', ko: '마감 전날', cats: 8, per: 4 }
-  ];
-  var TRAY = 5, DUR = 420;
-
-  var svg = document.getElementById('tl-svg'), stage = document.getElementById('tl-stage'), tabsEl = document.querySelector('.tl-tabs');
-  var $ = function (id) { return document.getElementById(id); };
-  var lv = 0, wide = true, G, items = [], tray = [], bins = [], queue = [], total = 0, gone = 0, t0 = 0, timer = 0, over = false, doneSet = {};
-  var L_bins, L_items, L_fly, drawT;
-
-  function el(tag, attrs, html) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
-  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function art(cat, k) { var A = ART[cat]; return A[0](A[3] ? A[3][k % A[3].length] : null); }
-  function setT(it, x, y, r, s) { it.x = x; it.y = y; it.r = r; it.s = s; it.g.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')'; }
-  function fit(cat, w, h) { var A = ART[cat]; return Math.min(w / A[1], h / A[2]); }
-
-  LEVELS.forEach(function (L, i) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'tl-tab'; b.setAttribute('role', 'tab');
-    b.innerHTML = '<span class="n">' + (i + 1) + '</span><b>' + L.en + '</b><small>' + L.ko + '</small>';
-    b.addEventListener('click', function () { load(i); });
-    tabsEl.appendChild(b);
-  });
-
-  // ---------- 판 크기 ----------
-  function geom() {
-    var g = wide ? { W: 1000, binY: 12, binH: 120, trayY: 148, trayH: 104, pileY: 268, pileH: [380, 460, 520][lv] }
-                 : { W: 520, binY: 12, binH: 176, trayY: 200, trayH: 92, pileY: 306, pileH: [440, 540, 600][lv] };
-    g.H = g.pileY + g.pileH + 12;
-    g.bw = (g.W - 40 - 28) / 3;
-    g.sw = (g.W - 40 - 20 - 40) / TRAY; g.sh = g.trayH - 20;
-    return g;
-  }
-  function binX(i) { return 20 + i * (G.bw + 14); }
-  function binIcon(i) { return wide ? { x: binX(i) + 62, y: G.binY + G.binH / 2, box: 86 } : { x: binX(i) + G.bw / 2, y: G.binY + 54, box: 74 }; }
-  function slot(i) { return { x: 30 + i * (G.sw + 10) + G.sw / 2, y: G.trayY + G.trayH / 2 }; }
-
-  function frame() {
-    G = geom();
-    svg.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H);
-    svg.innerHTML = '';
-    svg.appendChild(el('defs', {},
-      '<filter id="tl-focus" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#2F63D8" flood-opacity=".9"/></filter>' +
-      '<pattern id="tl-tile" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0 V52 H0" fill="none" stroke="#DCE3EC" stroke-width="1.2"/></pattern>'));
-    // 대기칸
-    svg.appendChild(el('rect', { x: 20, y: G.trayY, width: G.W - 40, height: G.trayH, rx: 16, fill: '#EEF2F6' }));
-    for (var i = 0; i < TRAY; i++) {
-      var p = slot(i);
-      svg.appendChild(el('rect', { 'class': 'tray-slot', x: p.x - G.sw / 2, y: p.y - G.sh / 2, width: G.sw, height: G.sh, rx: 10, fill: '#fff', stroke: '#DCE5EF', 'stroke-width': 1.5 }));
-    }
-    // 바닥
-    svg.appendChild(el('rect', { x: 20, y: G.pileY, width: G.W - 40, height: G.pileH, rx: 18, fill: '#EEF2F6' }));
-    svg.appendChild(el('rect', { x: 20, y: G.pileY, width: G.W - 40, height: G.pileH, rx: 18, fill: 'url(#tl-tile)' }));
-    L_bins = el('g', {}); svg.appendChild(L_bins);
-    L_items = el('g', {}); svg.appendChild(L_items);
-    L_fly = el('g', {}); svg.appendChild(L_fly);
-  }
-
-  // ---------- 바구니 ----------
-  function drawBins() {
-    L_bins.innerHTML = '';
-    var view = [bins[0], bins[1], { next: true, cat: queue[0] || null }];
-    view.forEach(function (b, i) {
-      var x = binX(i), y = G.binY, w = G.bw, h = G.binH, g = el('g', { 'class': 'bin' + (b.next ? ' is-next' : '') + (b.flash ? ' flash' : '') });
-      g.appendChild(el('rect', { x: x, y: y, width: w, height: h, rx: 16, fill: b.next ? '#F7F9FB' : '#fff', stroke: b.next ? '#D5DFEA' : '#DCE5EF', 'stroke-width': 1.5, 'stroke-dasharray': b.next ? '6 6' : 'none' }));
-      if (!b.next) g.appendChild(el('rect', { x: x + 16, y: y, width: w - 32, height: 4, fill: b.cat ? INK : '#DCE5EF' }));
-      if (b.cat) {
-        var ic = binIcon(i), s = fit(b.cat, ic.box, ic.box);
-        g.appendChild(el('g', { transform: 'translate(' + ic.x + ',' + ic.y + ') scale(' + s.toFixed(3) + ')', opacity: b.next ? .45 : 1 }, art(b.cat, 0)));
-        var n = NAME[b.cat], tx = wide ? x + 124 : x + w / 2, an = wide ? 'start' : 'middle';
-        var ty = wide ? [y + 44, y + 66, y + 100] : [y + 114, y + 134, y + 164];
-        g.appendChild(el('text', { x: tx, y: ty[0], 'text-anchor': an, 'font-size': wide ? 18 : 17, 'font-weight': 700, fill: b.next ? '#8592A3' : INK }, n[0]));
-        g.appendChild(el('text', { x: tx, y: ty[1], 'text-anchor': an, 'font-size': wide ? 14 : 14, 'font-weight': 600, fill: '#8592A3' }, n[1]));
-        g.appendChild(el('text', { x: tx, y: ty[2], 'text-anchor': an, 'font-size': b.next ? (wide ? 18 : 16) : (wide ? 26 : 22), 'font-weight': 800, fill: b.next ? '#A9B5C3' : INK, 'class': 'bin-count' },
-          b.next ? 'Next · 다음' : b.got + ' / ' + b.need));
-      } else {
-        g.appendChild(el('text', { x: x + w / 2, y: y + h / 2 + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#A9B5C3' }, b.next ? 'No more · 더 없음' : 'Done · 완료'));
-      }
-      g.setAttribute('data-cat', b.cat || ''); L_bins.appendChild(g);
-      b.flash = false;
-    });
-  }
-  function redraw() { clearTimeout(drawT); drawT = setTimeout(drawBins, DUR - 60); }
-
-  // ---------- 쌓기 ----------
-  function heap() {
-    var L = LEVELS[lv], cats = shuffle(Object.keys(ART)).slice(0, L.cats), list = [];
-    cats.forEach(function (c) { for (var k = 0; k < L.per; k++) list.push({ cat: c, k: k }); });
-    shuffle(list);
-    total = list.length; gone = 0;
-    queue = shuffle(cats.slice());
-    bins = [nextBin(), nextBin()];
-    var sc = wide ? .78 : .68, mx = wide ? 80 : 62, my = 52;
-    items = list.map(function (d) {
-      var g = el('g', { 'class': 'it', tabindex: 0, role: 'button', 'aria-label': NAME[d.cat][0] + ' ' + NAME[d.cat][1] }, art(d.cat, d.k));
-      L_items.appendChild(g);
-      g.setAttribute('data-cat', d.cat); var it = { cat: d.cat, g: g, state: 'pile' };
-      var u = .8 * Math.random() + .1 * (Math.random() + Math.random()), v = .8 * Math.random() + .1 * (Math.random() + Math.random());   // 바닥 전체에 고르게, 가운데 조금 더
-      var x = mx + 20 + u * (G.W - 40 - 2 * mx), y = G.pileY + my + v * (G.pileH - 2 * my);
-      g.classList.add('nofx'); setT(it, Math.round(x), Math.round(y), Math.round((Math.random() - .5) * 80), sc);
-      g.addEventListener('click', function () { tap(it); });
-      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(it); focusNext(); } });
-      return it;
-    });
-    svg.getBoundingClientRect();
-    items.forEach(function (it) { it.g.classList.remove('nofx'); });
-  }
-  function nextBin() { var c = queue.shift(); return c ? { cat: c, need: count(c), got: 0 } : { cat: null }; }
-  function count(c) { var n = 0; for (var i = 0; i < items.length; i++) if (items[i].cat === c && items[i].state !== 'gone') n++; return n || LEVELS[lv].per; }
-  function focusNext() { var n = items.filter(function (x) { return x.state === 'pile'; }).pop(); if (n) n.g.focus(); }
-
-  // ---------- 집기 ----------
-  function lift(it) { L_fly.appendChild(it.g); it.g.getBoundingClientRect(); it.g.removeAttribute('tabindex'); it.g.classList.add('taken'); }
-  function tap(it) {
-    if (over || it.state !== 'pile') return;
-    start();
-    lift(it);
-    var b = binFor(it.cat);
-    if (b >= 0) toBin(it, b);
-    else { it.state = 'tray'; tray.push(it); }
-    settle();
-  }
-  function binFor(c) { for (var i = 0; i < 2; i++) if (bins[i].cat === c && bins[i].got < bins[i].need) return i; return -1; }
-  function toBin(it, i) {
-    var b = bins[i], ic = binIcon(i);
-    it.state = 'gone'; gone++; b.got++;
-    setT(it, ic.x, ic.y, 0, fit(it.cat, ic.box, ic.box) * .7);
-    it.g.classList.add('into');
-    setTimeout(function () { if (it.g.parentNode) it.g.parentNode.removeChild(it.g); }, DUR + 20);
-    $('tl-count').textContent = gone + ' / ' + total;
-    if (b.got === b.need) { bins[i] = nextBin(); bins[i].flash = true; }
-    redraw();
-  }
-  function settle() {
-    var moved = true;
-    while (moved) {
-      moved = false;
-      for (var k = 0; k < tray.length; k++) {
-        var b = binFor(tray[k].cat);
-        if (b >= 0) { var it = tray.splice(k, 1)[0]; toBin(it, b); moved = true; break; }
-      }
-    }
-    tray.forEach(function (it, i) { var p = slot(i); setT(it, p.x, p.y, 0, fit(it.cat, G.sw * .82, G.sh * .8)); });
-    if (gone === total) { over = true; setTimeout(function () { end(true); }, DUR + 200); }
-    else if (tray.length >= TRAY) { over = true; setTimeout(function () { end(false); }, DUR + 200); }
-  }
-
-  // ---------- 시간 / 결과 ----------
-  function start() { if (t0) return; t0 = Date.now(); timer = setInterval(function () { $('tl-time').textContent = fmt(Date.now() - t0); }, 250); }
-  function stop() { clearInterval(timer); timer = 0; }
-  function end(win) {
-    stop();
-    var L = LEVELS[lv], ms = Date.now() - t0, key = 'sms-tidy2-best-' + L.key, prev = parseInt(store(key), 10), isNew = win && (!prev || ms < prev);
-    if (isNew) store(key, String(ms));
-    if (win) { doneSet[lv] = true; markTabs(); }
-    $('tl-time').textContent = fmt(ms);
-    if (isNew) $('tl-best').textContent = fmt(ms);
-    $('tl-done-room').textContent = (lv + 1) + '. ' + L.en + ' · ' + L.ko;
-    $('tl-done-title').textContent = win ? (lv === 2 ? 'The lab is tidy.' : 'Room tidied.') : 'The tray is full.';
-    $('tl-done-ko').textContent = win ? (lv === 2 ? '연구실 정리를 모두 마쳤습니다.' : '정리를 마쳤습니다.') : '대기 칸 5개가 모두 찼습니다. 바구니에 들어갈 물건부터 골라 보세요.';
-    $('tl-done-time').textContent = fmt(ms);
-    $('tl-done-moves').textContent = gone + ' / ' + total;
-    var bd = $('tl-done-best'); bd.textContent = isNew ? 'New' : (prev ? fmt(prev) : '–'); bd.classList.toggle('new', !!isNew);
-    var nx = $('tl-next');
-    if (win) { nx.innerHTML = lv < 2 ? 'Next room<span class="ko">다음 단계</span>' : 'Start over<span class="ko">처음부터</span>'; nx.hidden = false; }
-    else nx.hidden = true;
-    $('tl-again').classList.toggle('tl-btn-main', !win);
-    $('tl-done-actions').classList.toggle('one', !win);
-    $('tl-done').hidden = false;
-    (win ? nx : $('tl-again')).focus();
-  }
-  function markTabs() {
-    Array.prototype.forEach.call(tabsEl.children, function (b, i) { b.setAttribute('aria-selected', i === lv ? 'true' : 'false'); b.classList.toggle('is-done', !!doneSet[i]); });
-  }
-  function load(i) {
-    lv = i; tray = []; t0 = 0; over = false; stop();
-    $('tl-done').hidden = true; $('tl-time').textContent = '0:00';
-    var b = parseInt(store('sms-tidy2-best-' + LEVELS[i].key), 10);
-    $('tl-best').textContent = b ? fmt(b) : '–';
-    markTabs(); frame(); items = []; heap(); drawBins();
-    $('tl-count').textContent = '0 / ' + total;
-  }
-
-  $('tl-reset').addEventListener('click', function () { load(lv); });
-  $('tl-again').addEventListener('click', function () { load(lv); });
-  $('tl-next').addEventListener('click', function () { load(lv < 2 ? lv + 1 : 0); });
-  var rt; window.addEventListener('resize', function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () { var w = stage.clientWidth >= 640; if (w !== wide && !t0) { wide = w; load(lv); } }, 200);
-  });
-  wide = stage.clientWidth >= 640;
-  load(0);
-})();
-</script>
+<script src="tidy/art.js?v=2"></script>
+<script src="tidy/sort.js?v=2"></script>
 </body>
 </html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+    <meta name="site-build" content="20261210000808">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SHARE-META -->
+    <meta name="description" content="Tidy the Lab: a small drag-and-drop game from SMS Laboratory, Hannam University. 연구실 물건을 제자리에 채워 넣는 미니 게임.">
+    <link rel="canonical" href="https://sms-lab.hnu.kr/fill-lab.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SMS Laboratory">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:title" content="Fill the room | SMS Laboratory">
+    <meta property="og:description" content="Tidy the Lab: a small drag-and-drop game from SMS Laboratory, Hannam University. 연구실 물건을 제자리에 채워 넣는 미니 게임.">
+    <meta property="og:url" content="https://sms-lab.hnu.kr/fill-lab.html">
+    <meta property="og:image" content="https://sms-lab.hnu.kr/img/og-image-v3.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#0D2341">
+    <!-- /SHARE-META -->
+  <title>Fill the room | SMS Laboratory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css?v=20261123L205423">
+  <link rel="stylesheet" href="tidy/tidy.css?v=2">
+
+  <script src="nav.js?v=18" defer></script>
+</head>
+<body>
+<header>
+  <nav aria-label="주 메뉴">
+    <a href="index.html" class="logo" aria-label="SMS Laboratory Home">
+            <img src="img/sms-emblem.webp" alt="SMS Lab. 로고">
+            <span class="logo-text">Smart Materials and<br>Structures Laboratory<span class="logo-univ">HANNAM UNIVERSITY</span></span>
+        </a>
+    <ul>
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="professor.html">PROFESSOR</a></li>
+      <li class="has-sub">
+          <a href="research.html" aria-haspopup="true">RESEARCH</a>
+          <ul class="sub-menu">
+              <li><a href="research.html">Overview</a></li>
+              <li><a href="publications.html">Publications</a></li>
+              <li><a href="projects.html">Projects</a></li>
+          </ul>
+      </li>
+      <li><a href="lectures.html">LECTURES</a></li>
+      <li><a href="members.html">MEMBERS</a></li>
+      <li><a href="gallery.html">GALLERY</a></li>
+      <li><a href="contact.html">CONTACT</a></li>
+    </ul>
+  </nav>
+</header>
+<main class="tidy-page">
+  <div class="page-banner">
+    <nav class="eyebrow crumbs" aria-label="Breadcrumb"><a href="index.html">SMS Lab</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Tidy the Lab</span></nav>
+    <h1>Tidy the Lab</h1>
+    <p class="subtitle">흩어진 연구실 물건을 정리하는 미니 게임</p>
+  </div>
+
+  <section class="tl-wrap" aria-labelledby="tl-heading">
+    <div class="tl-info">
+      <div class="tl-mode" role="navigation" aria-label="Game"><a href="tidy-lab.html"><b>Sort the pile</b><small>분류하기</small></a><a href="fill-lab.html" aria-current="page"><b>Fill the room</b><small>채우기</small></a></div>
+      <h2 id="tl-heading">Fill the room.</h2>
+      <p><span class="nb">Drag each item from the floor</span> <span class="nb">to its spot in the lab.</span></p>
+      <p class="ko"><span class="nb">바닥에 흩어진 물건을 끌어다</span> <span class="nb">연구실 제자리에 놓으세요.</span></p>
+      <dl class="tl-stats" aria-live="polite">
+        <div><dt>Time</dt><dd id="tl-time">0:00</dd></div>
+        <div><dt>Placed</dt><dd id="tl-count">0</dd></div>
+        <div><dt>Best</dt><dd id="tl-best">–</dd></div>
+      </dl>
+
+      <button type="button" class="tl-reset" id="tl-reset">Reshuffle<span class="ko">다시 섞기</span></button>
+      <p class="tl-tip"><span class="nb">Keyboard: Tab to an item, Enter to put it away.</span> <span class="nb">키보드: Tab으로 선택, Enter로 정리</span></p>
+    </div>
+
+    <div class="tl-stage" id="tl-stage">
+      <svg id="tl-svg" role="application" aria-label="Fill the room game"></svg>
+      <div class="tl-done" id="tl-done" hidden>
+        <div class="tl-done-card" role="dialog" aria-labelledby="tl-done-title">
+          <p class="tl-done-room" id="tl-done-room">Fill the room · 채우기</p>
+          <h3 id="tl-done-title">The room is tidy.</h3>
+          <p class="tl-done-ko" id="tl-done-ko">연구실 정리를 마쳤습니다.</p>
+          <dl class="tl-done-stats">
+            <div><dt>Time</dt><dd id="tl-done-time"></dd></div>
+            <div><dt>Moves</dt><dd id="tl-done-moves"></dd></div>
+            <div><dt>Best</dt><dd id="tl-done-best"></dd></div>
+          </dl>
+          <div class="tl-done-actions one" id="tl-done-actions">
+            <button type="button" class="tl-btn tl-btn-main" id="tl-again">Play again<span class="ko">다시 하기</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+    <div class="footer-inner">
+
+        <!-- HANNAM UNIVERSITY : 학교 로고 + 주소 -->
+        <div class="footer-group footer-uni">
+            <img src="img/hannam-logo-white.png" alt="한남대학교 로고" class="university-logo">
+            <div>
+                <p class="footer-title">HANNAM UNIVERSITY</p>
+                <address>
+                    Department of Civil and Environmental Engineering<br>
+                    70 Hannam-ro, Daedeok-gu,<br>
+                    Daejeon 34430, Republic of Korea
+                </address>
+            </div>
+        </div>
+
+        <!-- SMS LABORATORY : 연구실 로고 + 정보 -->
+        <div class="footer-group footer-col">
+            <img src="img/sms-logo-white.png" alt="SMS Laboratory 로고" class="lab-logo">
+            <div>
+                <p class="footer-title">SMS Laboratory</p>
+                <p>
+                    <span class="nb">Smart Materials and</span><br class="br-desk"> 
+                    <span class="nb">Structures Laboratory</span><br>
+                    Since 2024
+                </p>
+            </div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="footer-col">
+            <p class="footer-title">Contact</p>
+            <ul class="footer-contact">
+                <li><span>E-mail</span><a href="mailto:mkkim9112@hnu.kr">mkkim9112@hnu.kr</a></li>
+                <li><span>Tel</span><a href="tel:+82426297931">+82-42-629-7931</a></li>
+                <li><span>Scopus</span><a href="https://www.scopus.com/authid/detail.uri?authorId=56949225100" target="_blank" rel="noopener noreferrer">Min Kyoung KIM &#8599;</a></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <span>&copy; 2024 SMS Laboratory. All rights reserved.</span>
+        <p class="visitor-row" hidden aria-label="Website visitors">
+            <span class="v-live" aria-hidden="true"></span>
+            <span class="v-today"><b data-visitors="today">–</b> visitors today</span>
+            <span class="v-spark" aria-hidden="true"></span>
+            <span class="v-total"><b data-visitors="total">–</b> since launch</span>
+        </p>
+    </div>
+</footer>
+<script src="tidy/art.js?v=2"></script>
+<script src="tidy/fill.js?v=2"></script>
+</body>
+</html>
