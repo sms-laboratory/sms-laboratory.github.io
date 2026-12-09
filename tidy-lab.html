@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-    <meta name="site-build" content="20261209234147">
+    <meta name="site-build" content="20261209235334">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SHARE-META -->
     <meta name="description" content="Tidy the Lab: a small drag-and-drop game from SMS Laboratory, Hannam University. 흩어진 연구실 장비를 제자리에 정리하는 미니 게임.">
@@ -62,9 +62,6 @@
 
     .tl-stage { position:relative; border:1px solid #E3E9F0; border-radius:20px; overflow:hidden; background:#fff; }
     .tl-stage svg { display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; font-family:'Pretendard Variable','Pretendard',sans-serif; }
-    .tl-stage .it { cursor:grab; touch-action:none; transition:transform .38s cubic-bezier(.2,.8,.25,1); outline:none; }
-    .tl-stage .it.drag { cursor:grabbing; transition:none; filter:url(#tl-lift); }
-    .tl-stage .it.placed { cursor:default; pointer-events:none; }
     .tl-stage .it:focus-visible { filter:url(#tl-focus); }
     .tl-stage .ghost [fill]:not([fill="none"]) { fill:var(--g,#D3DCE7); }
     .tl-stage .ghost * { stroke:var(--g,#D3DCE7); stroke-width:5px; }
@@ -99,6 +96,15 @@
     .tl-tip { margin:14px 0 0; color:#8592A3; font-size:.84rem; }
     .tl-tip .ko { margin-left:8px; }
 
+    .tl-stage .it { cursor:pointer; transition:transform .42s cubic-bezier(.2,.8,.25,1), opacity .42s; outline:none; -webkit-tap-highlight-color:transparent; }
+    .tl-stage .it.nofx { transition:none; }
+    .tl-stage .it.taken { pointer-events:none; }
+    .tl-stage .it.into { opacity:0; transition:transform .42s cubic-bezier(.4,0,.2,1), opacity .25s .2s; }
+    .tl-stage .it:focus-visible { filter:url(#tl-focus); }
+    .tl-stage .bin.flash > rect:first-child { animation:tl-flash .7s ease-out; }
+    @keyframes tl-flash { 0% { fill:#E7EFFB; } 100% { fill:#fff; } }
+    .tl-done-actions.one { grid-template-columns:1fr; }
+    .tl-btn[hidden] { display:none; }
     @media (max-width:760px) {
       .tl-wrap { padding:44px 20px 72px; }
       .tl-head { grid-template-columns:1fr; gap:22px; }
@@ -155,12 +161,12 @@
     <div class="tl-head">
       <div>
         <h2 id="tl-heading">A place for everything.</h2>
-        <p><span class="nb">Drag each tool, specimen and sensor</span> <span class="nb">onto its outline.</span></p>
-        <p class="ko"><span class="nb">공구, 공시체, 계측 장비를</span> <span class="nb">같은 모양의 자리로 끌어다 놓으세요.</span></p>
+        <p><span class="nb">Tap an item to pick it up.</span> <span class="nb">Matching items go into their bin;</span> <span class="nb">the rest wait in five slots.</span> <span class="nb">Don&rsquo;t let the slots fill up.</span></p>
+        <p class="ko"><span class="nb">물건을 누르면 같은 종류의 바구니로 들어가고,</span> <span class="nb">나머지는 대기 칸에 놓입니다.</span> <span class="nb">대기 칸 5개가 다 차기 전에 정리하세요.</span></p>
       </div>
       <dl class="tl-stats" aria-live="polite">
         <div><dt>Time</dt><dd id="tl-time">0:00</dd></div>
-        <div><dt>Placed</dt><dd id="tl-count">0 / 6</dd></div>
+        <div><dt>Cleared</dt><dd id="tl-count">0 / 12</dd></div>
         <div><dt>Best</dt><dd id="tl-best">–</dd></div>
       </dl>
     </div>
@@ -179,17 +185,17 @@
           <p class="tl-done-ko" id="tl-done-ko"></p>
           <dl class="tl-done-stats">
             <div><dt>Time</dt><dd id="tl-done-time"></dd></div>
-            <div><dt>Moves</dt><dd id="tl-done-moves"></dd></div>
+            <div><dt>Cleared</dt><dd id="tl-done-moves"></dd></div>
             <div><dt>Best</dt><dd id="tl-done-best"></dd></div>
           </dl>
-          <div class="tl-done-actions">
+          <div class="tl-done-actions" id="tl-done-actions">
             <button type="button" class="tl-btn tl-btn-main" id="tl-next"></button>
             <button type="button" class="tl-btn" id="tl-again">Play again<span class="ko">다시 하기</span></button>
           </div>
         </div>
       </div>
     </div>
-    <p class="tl-tip"><span class="nb">Keyboard: Tab to an item, Enter to put it away.</span> <span class="nb ko">키보드: Tab으로 선택, Enter로 정리</span></p>
+    <p class="tl-tip"><span class="nb">Keyboard: Tab to an item, Enter to pick it up.</span> <span class="nb ko">키보드: Tab으로 선택, Enter로 집기</span></p>
   </section>
 </main>
 <footer>
@@ -246,127 +252,112 @@
 <script>
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
-  var INK = '#0D2341', ST = '#E6EBF1', M2 = '#B9C5D3', M3 = '#8FA0B4', CR = '#D23A4E', BL = '#2F63D8',
+  var INK = '#0D2341', ST = '#E6EBF1', M2 = '#B9C5D3', M3 = '#8FA0B4', CR = '#D23A4E', BL = '#2F63D8', AM = '#E9A23B', LB = '#7FA9E6',
       CO = '#CFD3D8', COT = '#E3E6EA', COS = '#B3B9C0', SP = '#A9B0B8';
   var S = ' stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  function speck(pts) { return pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (p[2] || 1.8) + '" fill="' + SP + '"/>'; }).join(''); }
 
-  function speck(pts) {
-    return pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (p[2] || 1.8) + '" fill="' + SP + '"/>'; }).join('');
-  }
-  function ticks(x0, x1, step, y, longEvery, s, l) {
-    var o = '', i = 0;
-    for (var x = x0; x <= x1 + .01; x += step, i++) o += '<line x1="' + x.toFixed(1) + '" y1="' + y + '" x2="' + x.toFixed(1) + '" y2="' + (y + (i % longEvery ? s : l)) + '" stroke="' + INK + '" stroke-width="1.4"/>';
-    return o;
-  }
-
-  // ---------- 그림 (원점 기준, 폭 ≤ 240, 높이 ≤ 150) ----------
+  // ---------- 그림: 원점 기준, [그림 함수, 폭, 높이, 색 목록] ----------
   var ART = {
-    trowel: '<path d="M-118 0 Q-70 -40 16 -40 L16 40 Q-70 40 -118 0Z" fill="' + ST + '"' + S + '/>' +
-            '<path d="M16 -7 H40 L46 0 L40 7 H16Z" fill="' + M2 + '"' + S + '/>' +
-            '<rect x="44" y="-14" width="76" height="28" rx="14" fill="' + CR + '"' + S + '/>',
-    caliper: '<g transform="translate(0,-17)">' +
-            '<path d="M-118 10 V74 H-106 L-96 10Z M-118 -10 V-40 H-110 L-104 -10Z" fill="' + ST + '"' + S + '/>' +
-            '<rect x="-118" y="-10" width="236" height="20" rx="2" fill="' + ST + '"' + S + '/>' +
-            ticks(-30, 110, 7, -10, 5, 6, 11) +
-            '<path d="M-78 -18 H-34 V18 H-62 L-70 74 H-78Z M-78 -18 V-40 H-72 L-66 -18Z" fill="' + M2 + '"' + S + '/>' +
-            '<circle cx="-48" cy="28" r="7" fill="' + M3 + '"' + S + '/></g>',
-    spanner: '<rect x="-74" y="-10" width="148" height="20" rx="4" fill="' + ST + '"' + S + '/>' +
-            '<path d="M-68 -12 L-80 -25 L-104 -28 L-118 -14 L-100 -9 L-100 9 L-118 14 L-104 28 L-80 25 L-68 12Z" fill="' + ST + '"' + S + '/>' +
-            '<path fill-rule="evenodd" d="M117 0 A25 25 0 1 1 67 0 A25 25 0 1 1 117 0Z M104 0 A12 12 0 1 0 80 0 A12 12 0 1 0 104 0Z" fill="' + ST + '"' + S + '/>' +
-            '<line x1="-40" y1="0" x2="40" y2="0" stroke="' + M2 + '" stroke-width="3"/>',
-    ruler: '<rect x="-120" y="-16" width="240" height="32" rx="3" fill="' + ST + '"' + S + '/>' +
-            ticks(-108, 92, 8, -16, 5, 7, 13) +
-            [1, 2, 3, 4, 5].map(function (n, i) { return '<text x="' + (-108 + (i + 1) * 40 - 3) + '" y="10" font-size="10" font-weight="700" fill="' + INK + '">' + n + '</text>'; }).join('') +
-            '<circle cx="108" cy="0" r="4.5" fill="#fff"' + S + '/>',
-    hammer: '<rect x="-34" y="-8" width="80" height="16" fill="' + M2 + '"' + S + '/>' +
-            '<rect x="40" y="-11" width="76" height="22" rx="11" fill="' + CR + '"' + S + '/>' +
-            '<path d="M-74 -46 H-32 V46 H-74 Q-82 40 -82 30 V-30 Q-82 -40 -74 -46Z" fill="' + M3 + '"' + S + '/>' +
-            '<line x1="-74" y1="-30" x2="-74" y2="30" stroke="' + INK + '" stroke-width="1.6" opacity=".5"/>',
-    knife: '<g transform="translate(12,0)"><path d="M-62 -11 H-104 L-122 11 H-62Z" fill="' + ST + '"' + S + '/>' +
-            '<path d="M-92 -11 L-104 11 M-80 -11 L-92 11 M-68 -11 L-80 11" stroke="' + M3 + '" stroke-width="1.6" fill="none"/>' +
-            '<rect x="-64" y="-17" width="160" height="34" rx="9" fill="' + BL + '"' + S + '/>' +
-            '<rect x="-8" y="-25" width="28" height="11" rx="3" fill="' + INK + '"/>' +
-            '<path d="M40 -8 H84 M40 0 H84 M40 8 H84" stroke="#fff" stroke-width="2" opacity=".55" fill="none"/></g>',
-
-    cyl: '<rect x="-32" y="-65" width="64" height="130" fill="' + CO + '"' + S + '/>' +
-         '<ellipse cx="0" cy="65" rx="32" ry="10" fill="' + CO + '"' + S + '/>' +
-         '<rect x="-30.7" y="-62" width="61.4" height="126" fill="' + CO + '"/>' +
-         '<ellipse cx="0" cy="-65" rx="32" ry="10" fill="' + COT + '"' + S + '/>' +
-         speck([[-16, -30], [10, -14], [-6, 8], [18, 30], [-18, 44], [4, 52], [14, -44, 1.4], [-10, -50, 1.4], [20, 2, 1.4]]),
-    cube: '<g transform="translate(-3,-1)"><path d="M-45 -30 H35 L51 -46 H-29Z" fill="' + COT + '"' + S + '/>' +
-          '<path d="M35 -30 L51 -46 V34 L35 50Z" fill="' + COS + '"' + S + '/>' +
-          '<rect x="-45" y="-30" width="80" height="80" fill="' + CO + '"' + S + '/>' +
-          speck([[-28, -10], [-4, 4], [18, -16], [-20, 30], [10, 34], [24, 18, 1.4], [-34, 12, 1.4]]) + '</g>',
-    prism: '<path d="M-108 -14 H92 L108 -30 H-92Z" fill="' + COT + '"' + S + '/>' +
-           '<path d="M92 -14 L108 -30 V14 L92 30Z" fill="' + COS + '"' + S + '/>' +
-           '<rect x="-108" y="-14" width="200" height="44" fill="' + CO + '"' + S + '/>' +
-           speck([[-88, 0], [-60, 16], [-30, 4], [0, 20], [30, 2], [58, 18], [80, 6], [-74, 22, 1.4], [14, 10, 1.4], [44, 12, 1.4]]),
-
-    meter: '<rect x="-48" y="-72" width="96" height="144" rx="12" fill="' + BL + '"' + S + '/>' +
-           '<rect x="-34" y="-58" width="68" height="32" rx="4" fill="#E8EEF6"' + S + '/>' +
-           '<text x="0" y="-36" text-anchor="middle" font-size="17" font-weight="800" fill="' + INK + '">0.682</text>' +
-           '<circle cx="0" cy="10" r="22" fill="' + ST + '"' + S + '/>' +
-           '<line x1="0" y1="10" x2="12" y2="-6" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
-           '<circle cx="-24" cy="52" r="6" fill="' + INK + '"/><circle cx="0" cy="52" r="6" fill="' + INK + '"/><circle cx="24" cy="52" r="6" fill="' + CR + '"/>',
-    laptop: '<rect x="-84" y="-68" width="168" height="106" rx="7" fill="' + INK + '"' + S + '/>' +
-            '<rect x="-74" y="-58" width="148" height="86" rx="2" fill="#E8EEF6"/>' +
-            '<path d="M-64 18 L-40 -22 L-30 -16 L-22 -30 L-14 -24 L-6 -38 L2 -32 L10 -44 L40 -48 Q56 -48 62 -20" stroke="' + CR + '" stroke-width="2.6" fill="none" stroke-linejoin="round"/>' +
-            '<path d="M-64 -50 V18 H64" stroke="' + M3 + '" stroke-width="1.4" fill="none"/>' +
-            '<path d="M-102 38 H102 L92 52 H-92Z" fill="' + ST + '"' + S + '/>',
-    logger: '<rect x="-104" y="-42" width="208" height="84" rx="9" fill="' + ST + '"' + S + '/>' +
-            '<rect x="-90" y="-28" width="66" height="30" rx="3" fill="' + INK + '"/>' +
-            '<path d="M-84 -8 L-74 -16 L-64 -10 L-54 -20 L-44 -12 L-32 -18" stroke="#6F97F0" stroke-width="2" fill="none"/>' +
-            [0, 1, 2, 3, 4, 5].map(function (i) { return '<circle cx="' + (-6 + i * 17) + '" cy="-14" r="4" fill="' + (i < 4 ? CR : M2) + '"/>'; }).join('') +
-            [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<rect x="' + (-90 + i * 23.5) + '" y="16" width="14" height="14" rx="2" fill="' + M3 + '"' + S.replace('2.5', '1.6') + '/>'; }).join(''),
-    gauge: '<g transform="translate(-25,0)"><rect x="-70" y="-36" width="112" height="72" rx="4" fill="#F2E2BC"' + S + '/>' +
-           (function () { var p = 'M-52 -22', y = -22; for (var i = 0; i < 8; i++) { p += (i % 2 ? ' H-52' : ' H14'); if (i < 7) { y += 6.3; p += ' V' + y.toFixed(1); } } return '<path d="' + p + '" stroke="' + CR + '" stroke-width="2" fill="none" stroke-linejoin="round"/>'; })() +
-           '<rect x="20" y="-26" width="14" height="14" rx="2" fill="' + CR + '"/><rect x="20" y="10" width="14" height="14" rx="2" fill="' + CR + '"/>' +
-           '<path d="M14 -22 H20 M14 22 H20" stroke="' + CR + '" stroke-width="2" fill="none"/>' +
-           '<path d="M34 -19 C70 -19 80 -34 122 -34 M34 17 C70 17 84 30 122 30" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/></g>',
-    spool: '<g transform="translate(-21,0)"><path d="M44 0 C70 0 76 40 100 40" stroke="' + CR + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
-           '<circle cx="0" cy="0" r="58" fill="' + ST + '"' + S + '/>' +
-           '<circle cx="0" cy="0" r="44" fill="' + CR + '"' + S + '/>' +
-           '<circle cx="0" cy="0" r="37" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/><circle cx="0" cy="0" r="30" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>' +
-           '<circle cx="0" cy="0" r="19" fill="' + ST + '"' + S + '/><circle cx="0" cy="0" r="7" fill="#fff"' + S + '/></g>',
-    notebook: '<rect x="-56" y="-72" width="112" height="144" rx="7" fill="' + INK + '"' + S + '/>' +
-              '<rect x="-30" y="-44" width="70" height="32" rx="3" fill="#fff"/>' +
-              '<text x="5" y="-23" text-anchor="middle" font-size="12" font-weight="800" fill="' + INK + '" letter-spacing=".5">LAB NOTE</text>' +
-              '<line x1="40" y1="-72" x2="40" y2="72" stroke="' + CR + '" stroke-width="4"/>' +
-              [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<circle cx="-46" cy="' + (-60 + i * 15) + '" r="3.2" fill="' + M2 + '"/>'; }).join('')
+    cyl: [function () {
+      return '<rect x="-32" y="-65" width="64" height="130" fill="' + CO + '"' + S + '/>' +
+        '<ellipse cx="0" cy="65" rx="32" ry="10" fill="' + CO + '"' + S + '/>' +
+        '<rect x="-30.7" y="-62" width="61.4" height="126" fill="' + CO + '"/>' +
+        '<ellipse cx="0" cy="-65" rx="32" ry="10" fill="' + COT + '"' + S + '/>' +
+        speck([[-16, -30], [10, -14], [-6, 8], [18, 30], [-18, 44], [4, 52], [14, -44, 1.4], [-10, -50, 1.4], [20, 2, 1.4]]);
+    }, 70, 156],
+    cube: [function () {
+      return '<g transform="translate(-3,-2)"><path d="M-45 -30 H35 L51 -46 H-29Z" fill="' + COT + '"' + S + '/>' +
+        '<path d="M35 -30 L51 -46 V34 L35 50Z" fill="' + COS + '"' + S + '/>' +
+        '<rect x="-45" y="-30" width="80" height="80" fill="' + CO + '"' + S + '/>' +
+        speck([[-28, -10], [-4, 4], [18, -16], [-20, 30], [10, 34], [24, 18, 1.4], [-34, 12, 1.4]]) + '</g>';
+    }, 100, 100],
+    beaker: [function (c) {
+      var body = 'M-38 -58 L-46 -66 H42 L38 -58 V44 Q38 62 20 62 H-20 Q-38 62 -38 44Z';
+      return '<path d="' + body + '" fill="#F3F7FB"/>' +
+        '<path d="M-38 -2 H38 V44 Q38 62 20 62 H-20 Q-38 62 -38 44Z" fill="' + c + '" opacity=".85"/>' +
+        '<path d="M-38 -2 H38" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/>' +
+        '<path d="M14 -42 H30 M20 -28 H30 M14 -14 H30" stroke="' + INK + '" stroke-width="1.6" fill="none"/>' +
+        '<path d="' + body + '" fill="none"' + S + '/>';
+    }, 94, 132, [BL, CR, LB, AM]],
+    helmet: [function (c) {
+      return '<path d="M-78 18 Q-78 -62 0 -62 Q78 -62 78 18Z" fill="' + c + '"' + S + '/>' +
+        '<path d="M-14 -61 Q-18 -20 -16 18 M14 -61 Q18 -20 16 18" stroke="' + INK + '" stroke-width="1.8" fill="none" opacity=".55"/>' +
+        '<path d="M-100 18 H100 Q106 34 90 38 H-90 Q-106 34 -100 18Z" fill="' + c + '"' + S + '/>';
+    }, 210, 104, ['#F4F6F8', BL, CR, AM]],
+    goggles: [function (c) {
+      return '<path d="M-112 -2 H112" stroke="' + c + '" stroke-width="12" stroke-linecap="round" fill="none"/>' +
+        '<rect x="-82" y="-34" width="164" height="64" rx="28" fill="' + INK + '"' + S + '/>' +
+        '<rect x="-72" y="-24" width="62" height="44" rx="18" fill="#CFE0F5"/><rect x="10" y="-24" width="62" height="44" rx="18" fill="#CFE0F5"/>' +
+        '<path d="M-60 -14 L-44 -14 M22 -14 L38 -14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>';
+    }, 236, 70, [INK, BL, CR, M3]],
+    spool: [function (c) {
+      return '<g transform="translate(-21,0)"><path d="M44 0 C70 0 76 40 100 40" stroke="' + c + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="0" cy="0" r="58" fill="' + ST + '"' + S + '/><circle cx="0" cy="0" r="44" fill="' + c + '"' + S + '/>' +
+        '<circle cx="0" cy="0" r="37" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/><circle cx="0" cy="0" r="30" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/>' +
+        '<circle cx="0" cy="0" r="19" fill="' + ST + '"' + S + '/><circle cx="0" cy="0" r="7" fill="#fff"' + S + '/></g>';
+    }, 164, 120, [CR, BL, INK, AM]],
+    notebook: [function (c) {
+      return '<rect x="-56" y="-72" width="112" height="144" rx="7" fill="' + c + '"' + S + '/>' +
+        '<rect x="-30" y="-44" width="70" height="32" rx="3" fill="#fff"/>' +
+        '<text x="5" y="-23" text-anchor="middle" font-size="12" font-weight="800" fill="' + INK + '">LAB NOTE</text>' +
+        '<line x1="40" y1="-72" x2="40" y2="72" stroke="' + (c === CR ? INK : CR) + '" stroke-width="4"/>' +
+        [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<circle cx="-46" cy="' + (-60 + i * 15) + '" r="3.2" fill="' + M2 + '"/>'; }).join('');
+    }, 116, 148, [INK, BL, CR, '#3E5A7A']],
+    gauge: [function () {
+      var p = 'M-52 -22', y = -22;
+      for (var i = 0; i < 8; i++) { p += (i % 2 ? ' H-52' : ' H14'); if (i < 7) { y += 6.3; p += ' V' + y.toFixed(1); } }
+      return '<g transform="translate(-25,0)"><rect x="-70" y="-36" width="112" height="72" rx="4" fill="#F2E2BC"' + S + '/>' +
+        '<path d="' + p + '" stroke="' + CR + '" stroke-width="2" fill="none" stroke-linejoin="round"/>' +
+        '<rect x="20" y="-26" width="14" height="14" rx="2" fill="' + CR + '"/><rect x="20" y="10" width="14" height="14" rx="2" fill="' + CR + '"/>' +
+        '<path d="M14 -22 H20 M14 22 H20" stroke="' + CR + '" stroke-width="2" fill="none"/>' +
+        '<path d="M34 -19 C70 -19 80 -34 122 -34 M34 17 C70 17 84 30 122 30" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+    }, 196, 76],
+    spanner: [function () {
+      return '<rect x="-74" y="-10" width="148" height="20" rx="4" fill="' + ST + '"' + S + '/>' +
+        '<path d="M-68 -12 L-80 -25 L-104 -28 L-118 -14 L-100 -9 L-100 9 L-118 14 L-104 28 L-80 25 L-68 12Z" fill="' + ST + '"' + S + '/>' +
+        '<path fill-rule="evenodd" d="M117 0 A25 25 0 1 1 67 0 A25 25 0 1 1 117 0Z M104 0 A12 12 0 1 0 80 0 A12 12 0 1 0 104 0Z" fill="' + ST + '"' + S + '/>' +
+        '<line x1="-40" y1="0" x2="40" y2="0" stroke="' + M2 + '" stroke-width="3"/>';
+    }, 240, 60],
+    trowel: [function (c) {
+      return '<path d="M-118 0 Q-70 -40 16 -40 L16 40 Q-70 40 -118 0Z" fill="' + ST + '"' + S + '/>' +
+        '<path d="M16 -7 H40 L46 0 L40 7 H16Z" fill="' + M2 + '"' + S + '/>' +
+        '<rect x="44" y="-14" width="76" height="28" rx="14" fill="' + c + '"' + S + '/>';
+    }, 242, 84, [CR, BL, INK, AM]],
+    meter: [function (c) {
+      return '<rect x="-48" y="-72" width="96" height="144" rx="12" fill="' + c + '"' + S + '/>' +
+        '<rect x="-34" y="-58" width="68" height="32" rx="4" fill="#E8EEF6"' + S + '/>' +
+        '<text x="0" y="-36" text-anchor="middle" font-size="17" font-weight="800" fill="' + INK + '">0.682</text>' +
+        '<circle cx="0" cy="10" r="22" fill="' + ST + '"' + S + '/>' +
+        '<line x1="0" y1="10" x2="12" y2="-6" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="-24" cy="52" r="6" fill="' + INK + '"/><circle cx="0" cy="52" r="6" fill="' + INK + '"/><circle cx="24" cy="52" r="6" fill="' + (c === CR ? '#fff' : CR) + '"/>';
+    }, 100, 148, [BL, AM, CR, '#3E5A7A']]
   };
-  // 공시체 밑면 (선반 위에 올리기 위함)
-  var BOTTOM = { cyl: 75, cube: 49, prism: 30 };
-
+  var NAME = {
+    cyl: ['Cylinders', '원주형 공시체'], cube: ['Cubes', '정육면체 공시체'], beaker: ['Beakers', '비커'], helmet: ['Hard hats', '안전모'],
+    goggles: ['Goggles', '보안경'], spool: ['Wire spools', '리드선'], notebook: ['Lab notes', '연구 노트'], gauge: ['Strain gauges', '변형률 게이지'],
+    spanner: ['Spanners', '스패너'], trowel: ['Trowels', '흙손'], meter: ['Multimeters', '멀티미터']
+  };
   var LEVELS = [
-    { key: 'tools', en: 'Tool board', ko: '공구 보드', done: 'Every tool is on its outline.', doneKo: '공구를 모두 제자리에 걸었습니다.', bg: 'peg',
-      items: [['trowel', 'Trowel', '흙손'], ['caliper', 'Vernier caliper', '버니어 캘리퍼스'], ['spanner', 'Spanner', '스패너'],
-              ['ruler', 'Steel ruler', '강철자'], ['hammer', 'Hammer', '망치'], ['knife', 'Utility knife', '커터칼']] },
-    { key: 'rack', en: 'Specimen rack', ko: '공시체 선반', done: 'Specimens are shelved by size.', doneKo: '공시체를 규격별로 정리했습니다.', bg: 'shelf',
-      items: [['cyl', 'Cylinder Ø100×200', '원주형 공시체'], ['cube', 'Cube 50 mm', '정육면체 공시체'], ['prism', 'Prism 40×40×160', '휨 공시체'],
-              ['cyl', 'Cylinder Ø100×200', '원주형 공시체'], ['cube', 'Cube 50 mm', '정육면체 공시체'], ['prism', 'Prism 40×40×160', '휨 공시체']] },
-    { key: 'desk', en: 'Sensing desk', ko: '계측 장비', done: 'The sensing station is ready.', doneKo: '계측 준비가 끝났습니다.', bg: 'mat',
-      items: [['laptop', 'Laptop', '노트북'], ['logger', 'Data logger', '데이터 로거'], ['meter', 'Multimeter', '멀티미터'],
-              ['gauge', 'Strain gauge', '변형률 게이지'], ['spool', 'Lead wire', '리드선'], ['notebook', 'Lab notebook', '연구 노트']] }
+    { key: 'r1', en: 'Quick tidy', ko: '가볍게 정리', cats: 4, per: 3 },
+    { key: 'r2', en: 'Busy week', ko: '바쁜 한 주', cats: 6, per: 4 },
+    { key: 'r3', en: 'Deadline eve', ko: '마감 전날', cats: 8, per: 4 }
   ];
+  var TRAY = 5, DUR = 420;
 
-  var svg = document.getElementById('tl-svg'), stage = document.getElementById('tl-stage');
-  var tabsEl = document.querySelector('.tl-tabs');
+  var svg = document.getElementById('tl-svg'), stage = document.getElementById('tl-stage'), tabsEl = document.querySelector('.tl-tabs');
   var $ = function (id) { return document.getElementById(id); };
-  var lv = 0, wide = true, G = {}, slots = [], items = [], placed = 0, moves = 0, t0 = 0, timer = 0, finished = false;
-  var doneSet = {};
+  var lv = 0, wide = true, G, items = [], tray = [], bins = [], queue = [], total = 0, gone = 0, t0 = 0, timer = 0, over = false, doneSet = {};
+  var L_bins, L_items, L_fly, drawT;
 
-  function el(tag, attrs, html) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (html != null) e.innerHTML = html;
-    return e;
-  }
+  function el(tag, attrs, html) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function fmt(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function setT(it, x, y, r) { it.x = x; it.y = y; it.r = r; it.g.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg)'; }
+  function art(cat, k) { var A = ART[cat]; return A[0](A[3] ? A[3][k % A[3].length] : null); }
+  function setT(it, x, y, r, s) { it.x = x; it.y = y; it.r = r; it.s = s; it.g.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')'; }
+  function fit(cat, w, h) { var A = ART[cat]; return Math.min(w / A[1], h / A[2]); }
 
-  // ---------- 탭 ----------
   LEVELS.forEach(function (L, i) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'tl-tab'; b.setAttribute('role', 'tab');
@@ -377,212 +368,170 @@
 
   // ---------- 판 크기 ----------
   function geom() {
-    var W = wide ? 1000 : 600, cols = wide ? 3 : 2, rows = 6 / cols, cw = (W - 40) / cols, ch = wide ? 190 : 222;
-    var boardH = rows * ch + 20, trayY = boardH + 30, trayH = wide ? 290 : 450;
-    return { W: W, cols: cols, rows: rows, cw: cw, ch: ch, boardH: boardH, trayY: trayY, trayH: trayH, H: trayY + trayH + 10, fs: wide ? 15 : 21 };
+    var g = wide ? { W: 1000, binY: 12, binH: 120, trayY: 148, trayH: 104, pileY: 268, pileH: [380, 460, 520][lv] }
+                 : { W: 520, binY: 12, binH: 176, trayY: 200, trayH: 92, pileY: 306, pileH: [440, 540, 600][lv] };
+    g.H = g.pileY + g.pileH + 12;
+    g.bw = (g.W - 40 - 28) / 3;
+    g.sw = (g.W - 40 - 20 - 40) / TRAY; g.sh = g.trayH - 20;
+    return g;
+  }
+  function binX(i) { return 20 + i * (G.bw + 14); }
+  function binIcon(i) { return wide ? { x: binX(i) + 62, y: G.binY + G.binH / 2, box: 86 } : { x: binX(i) + G.bw / 2, y: G.binY + 54, box: 74 }; }
+  function slot(i) { return { x: 30 + i * (G.sw + 10) + G.sw / 2, y: G.trayY + G.trayH / 2 }; }
+
+  function frame() {
+    G = geom();
+    svg.setAttribute('viewBox', '0 0 ' + G.W + ' ' + G.H);
+    svg.innerHTML = '';
+    svg.appendChild(el('defs', {},
+      '<filter id="tl-focus" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#2F63D8" flood-opacity=".9"/></filter>' +
+      '<pattern id="tl-tile" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0 V52 H0" fill="none" stroke="#DCE3EC" stroke-width="1.2"/></pattern>'));
+    // 대기칸
+    svg.appendChild(el('rect', { x: 20, y: G.trayY, width: G.W - 40, height: G.trayH, rx: 16, fill: '#EEF2F6' }));
+    for (var i = 0; i < TRAY; i++) {
+      var p = slot(i);
+      svg.appendChild(el('rect', { 'class': 'tray-slot', x: p.x - G.sw / 2, y: p.y - G.sh / 2, width: G.sw, height: G.sh, rx: 10, fill: '#fff', stroke: '#DCE5EF', 'stroke-width': 1.5 }));
+    }
+    // 바닥
+    svg.appendChild(el('rect', { x: 20, y: G.pileY, width: G.W - 40, height: G.pileH, rx: 18, fill: '#EEF2F6' }));
+    svg.appendChild(el('rect', { x: 20, y: G.pileY, width: G.W - 40, height: G.pileH, rx: 18, fill: 'url(#tl-tile)' }));
+    L_bins = el('g', {}); svg.appendChild(L_bins);
+    L_items = el('g', {}); svg.appendChild(L_items);
+    L_fly = el('g', {}); svg.appendChild(L_fly);
   }
 
-  function build() {
-    var L = LEVELS[lv], g = G = geom();
-    svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
-    svg.innerHTML = '';
-    var defs = '<filter id="tl-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#0D2341" flood-opacity=".25"/></filter>' +
-               '<filter id="tl-focus" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#2F63D8" flood-opacity=".8"/></filter>' +
-               '<pattern id="tl-peg" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2.2" fill="#D6DEE8"/></pattern>' +
-               '<pattern id="tl-mat" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0 V24 H0" fill="none" stroke="#DFE6EE" stroke-width="1"/></pattern>';
-    svg.appendChild(el('defs', {}, defs));
-
-    // 보드
-    var board = el('g', {});
-    board.appendChild(el('rect', { x: 10, y: 10, width: g.W - 20, height: g.boardH, rx: 16, fill: L.bg === 'shelf' ? '#F5F7FA' : '#EEF2F6' }));
-    if (L.bg !== 'shelf') board.appendChild(el('rect', { x: 10, y: 10, width: g.W - 20, height: g.boardH, rx: 16, fill: 'url(#tl-' + L.bg + ')' }));
-    svg.appendChild(board);
-
-    // 흩어진 곳
-    svg.appendChild(el('rect', { x: 10, y: g.trayY, width: g.W - 20, height: g.trayH, rx: 16, fill: '#FAFBFC', stroke: '#E3E9F0', 'stroke-width': 1.5, 'stroke-dasharray': '6 6' }));
-
-    // 자리
-    slots = [];
-    var slotLayer = el('g', {});
-    L.items.forEach(function (d, i) {
-      var c = i % g.cols, r = Math.floor(i / g.cols);
-      var cx = 20 + c * g.cw + g.cw / 2, top = 20 + r * g.ch, cy;
-      if (L.bg === 'shelf') {
-        var base = top + 152;
-        cy = base - BOTTOM[d[0]];
-        if (c === 0) slotLayer.appendChild(el('rect', { x: 20, y: base, width: g.W - 40, height: 7, rx: 2, fill: '#C3CDD8' }));
-      } else cy = top + 82;
-      var s = el('g', { 'class': 'slot' });
-      s.appendChild(el('g', { 'class': 'ghost', transform: 'translate(' + cx + ',' + cy + ')' }, ART[d[0]]));
-      var tx = el('text', { 'class': 'slot-label', x: cx, y: top + (wide ? 182 : 180), 'text-anchor': 'middle', 'font-size': g.fs });
-      tx.innerHTML = wide ? d[1] + '<tspan class="k" dx="' + (g.fs * .45) + '">' + d[2] + '</tspan>'
-                          : d[1] + '<tspan class="k" x="' + cx + '" dy="1.2em" font-size="' + (g.fs * .86) + '">' + d[2] + '</tspan>';
-      s.appendChild(tx);
-      slotLayer.appendChild(s);
-      slots.push({ type: d[0], x: cx, y: cy, el: s, filled: false });
+  // ---------- 바구니 ----------
+  function drawBins() {
+    L_bins.innerHTML = '';
+    var view = [bins[0], bins[1], { next: true, cat: queue[0] || null }];
+    view.forEach(function (b, i) {
+      var x = binX(i), y = G.binY, w = G.bw, h = G.binH, g = el('g', { 'class': 'bin' + (b.next ? ' is-next' : '') + (b.flash ? ' flash' : '') });
+      g.appendChild(el('rect', { x: x, y: y, width: w, height: h, rx: 16, fill: b.next ? '#F7F9FB' : '#fff', stroke: b.next ? '#D5DFEA' : '#DCE5EF', 'stroke-width': 1.5, 'stroke-dasharray': b.next ? '6 6' : 'none' }));
+      if (!b.next) g.appendChild(el('rect', { x: x + 16, y: y, width: w - 32, height: 4, fill: b.cat ? INK : '#DCE5EF' }));
+      if (b.cat) {
+        var ic = binIcon(i), s = fit(b.cat, ic.box, ic.box);
+        g.appendChild(el('g', { transform: 'translate(' + ic.x + ',' + ic.y + ') scale(' + s.toFixed(3) + ')', opacity: b.next ? .45 : 1 }, art(b.cat, 0)));
+        var n = NAME[b.cat], tx = wide ? x + 124 : x + w / 2, an = wide ? 'start' : 'middle';
+        var ty = wide ? [y + 44, y + 66, y + 100] : [y + 114, y + 134, y + 164];
+        g.appendChild(el('text', { x: tx, y: ty[0], 'text-anchor': an, 'font-size': wide ? 18 : 17, 'font-weight': 700, fill: b.next ? '#8592A3' : INK }, n[0]));
+        g.appendChild(el('text', { x: tx, y: ty[1], 'text-anchor': an, 'font-size': wide ? 14 : 14, 'font-weight': 600, fill: '#8592A3' }, n[1]));
+        g.appendChild(el('text', { x: tx, y: ty[2], 'text-anchor': an, 'font-size': b.next ? (wide ? 18 : 16) : (wide ? 26 : 22), 'font-weight': 800, fill: b.next ? '#A9B5C3' : INK, 'class': 'bin-count' },
+          b.next ? 'Next · 다음' : b.got + ' / ' + b.need));
+      } else {
+        g.appendChild(el('text', { x: x + w / 2, y: y + h / 2 + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#A9B5C3' }, b.next ? 'No more · 더 없음' : 'Done · 완료'));
+      }
+      g.setAttribute('data-cat', b.cat || ''); L_bins.appendChild(g);
+      b.flash = false;
     });
-    svg.appendChild(slotLayer);
+  }
+  function redraw() { clearTimeout(drawT); drawT = setTimeout(drawBins, DUR - 60); }
 
-    // 물건
-    var layer = el('g', { 'class': 'items' });
-    svg.appendChild(layer);
-    items = L.items.map(function (d) {
-      var gEl = el('g', { 'class': 'it', tabindex: 0, role: 'button', 'aria-label': d[1] + ' ' + d[2] }, '<g class="art">' + ART[d[0]] + '</g>');
-      layer.appendChild(gEl);
-      var it = { type: d[0], g: gEl, placed: false, x: 0, y: 0, r: 0 };
-      bind(it);
+  // ---------- 쌓기 ----------
+  function heap() {
+    var L = LEVELS[lv], cats = shuffle(Object.keys(ART)).slice(0, L.cats), list = [];
+    cats.forEach(function (c) { for (var k = 0; k < L.per; k++) list.push({ cat: c, k: k }); });
+    shuffle(list);
+    total = list.length; gone = 0;
+    queue = shuffle(cats.slice());
+    bins = [nextBin(), nextBin()];
+    var sc = wide ? .78 : .68, mx = wide ? 80 : 62, my = 52;
+    items = list.map(function (d) {
+      var g = el('g', { 'class': 'it', tabindex: 0, role: 'button', 'aria-label': NAME[d.cat][0] + ' ' + NAME[d.cat][1] }, art(d.cat, d.k));
+      L_items.appendChild(g);
+      g.setAttribute('data-cat', d.cat); var it = { cat: d.cat, g: g, state: 'pile' };
+      var u = .8 * Math.random() + .1 * (Math.random() + Math.random()), v = .8 * Math.random() + .1 * (Math.random() + Math.random());   // 바닥 전체에 고르게, 가운데 조금 더
+      var x = mx + 20 + u * (G.W - 40 - 2 * mx), y = G.pileY + my + v * (G.pileH - 2 * my);
+      g.classList.add('nofx'); setT(it, Math.round(x), Math.round(y), Math.round((Math.random() - .5) * 80), sc);
+      g.addEventListener('click', function () { tap(it); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(it); focusNext(); } });
       return it;
     });
+    svg.getBoundingClientRect();
+    items.forEach(function (it) { it.g.classList.remove('nofx'); });
   }
+  function nextBin() { var c = queue.shift(); return c ? { cat: c, need: count(c), got: 0 } : { cat: null }; }
+  function count(c) { var n = 0; for (var i = 0; i < items.length; i++) if (items[i].cat === c && items[i].state !== 'gone') n++; return n || LEVELS[lv].per; }
+  function focusNext() { var n = items.filter(function (x) { return x.state === 'pile'; }).pop(); if (n) n.g.focus(); }
 
-  function scatter() {
-    var g = G, tc = g.cols, tr = 6 / tc, cw = (g.W - 40) / tc, ch = g.trayH / tr;
-    var cells = shuffle([0, 1, 2, 3, 4, 5]);
-    items.forEach(function (it, i) {
-      if (it.placed) return;
-      var k = cells[i], c = k % tc, r = Math.floor(k / tc);
-      var x = 20 + c * cw + cw / 2 + (Math.random() - .5) * cw * .2;
-      var y = g.trayY + r * ch + ch / 2 + (Math.random() - .5) * ch * .2;
-      it.g.classList.add('drag');                 // 처음 배치는 애니메이션 없이
-      setT(it, Math.round(x), Math.round(y), Math.round((Math.random() - .5) * 44));
-      it.g.getBoundingClientRect();
-      it.g.classList.remove('drag');
-    });
+  // ---------- 집기 ----------
+  function lift(it) { L_fly.appendChild(it.g); it.g.getBoundingClientRect(); it.g.removeAttribute('tabindex'); it.g.classList.add('taken'); }
+  function tap(it) {
+    if (over || it.state !== 'pile') return;
+    start();
+    lift(it);
+    var b = binFor(it.cat);
+    if (b >= 0) toBin(it, b);
+    else { it.state = 'tray'; tray.push(it); }
+    settle();
   }
-
-  // ---------- 끌기 ----------
-  function pt(e) {
-    var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-    return p.matrixTransform(svg.getScreenCTM().inverse());
+  function binFor(c) { for (var i = 0; i < 2; i++) if (bins[i].cat === c && bins[i].got < bins[i].need) return i; return -1; }
+  function toBin(it, i) {
+    var b = bins[i], ic = binIcon(i);
+    it.state = 'gone'; gone++; b.got++;
+    setT(it, ic.x, ic.y, 0, fit(it.cat, ic.box, ic.box) * .7);
+    it.g.classList.add('into');
+    setTimeout(function () { if (it.g.parentNode) it.g.parentNode.removeChild(it.g); }, DUR + 20);
+    $('tl-count').textContent = gone + ' / ' + total;
+    if (b.got === b.need) { bins[i] = nextBin(); bins[i].flash = true; }
+    redraw();
   }
-  function nearest(it, maxD) {
-    var best = null, bd = maxD;
-    slots.forEach(function (s) {
-      if (s.filled || s.type !== it.type) return;
-      var d = Math.hypot(s.x - it.x, s.y - it.y);
-      if (d < bd) { bd = d; best = s; }
-    });
-    return best;
-  }
-  function hot(s) { slots.forEach(function (x) { x.el.classList.toggle('hot', x === s); }); }
-
-  function bind(it) {
-    var off = null;
-    it.g.addEventListener('pointerdown', function (e) {
-      if (it.placed || finished) return;
-      e.preventDefault();
-      start();
-      it.g.setPointerCapture(e.pointerId);
-      it.g.parentNode.appendChild(it.g);          // 맨 앞으로
-      var p = pt(e); off = { x: it.x - p.x, y: it.y - p.y };
-      it.g.classList.add('drag');
-      setT(it, it.x, it.y, 0);
-    });
-    it.g.addEventListener('pointermove', function (e) {
-      if (!off) return;
-      var p = pt(e);
-      setT(it, Math.max(0, Math.min(G.W, p.x + off.x)), Math.max(0, Math.min(G.H, p.y + off.y)), 0);
-      hot(nearest(it, 80));
-    });
-    function up() {
-      if (!off) return;
-      off = null; hot(null);
-      it.g.classList.remove('drag');
-      moves++;
-      var s = nearest(it, 80);
-      if (s) put(it, s);
+  function settle() {
+    var moved = true;
+    while (moved) {
+      moved = false;
+      for (var k = 0; k < tray.length; k++) {
+        var b = binFor(tray[k].cat);
+        if (b >= 0) { var it = tray.splice(k, 1)[0]; toBin(it, b); moved = true; break; }
+      }
     }
-    it.g.addEventListener('pointerup', up);
-    it.g.addEventListener('pointercancel', up);
-    it.g.addEventListener('keydown', function (e) {
-      if (it.placed || finished || (e.key !== 'Enter' && e.key !== ' ')) return;
-      e.preventDefault(); start(); moves++;
-      var s = nearest(it, Infinity);
-      if (s) { it.g.parentNode.appendChild(it.g); put(it, s); }
-      var next = items.filter(function (x) { return !x.placed; })[0];
-      if (next) next.g.focus();
-    });
+    tray.forEach(function (it, i) { var p = slot(i); setT(it, p.x, p.y, 0, fit(it.cat, G.sw * .82, G.sh * .8)); });
+    if (gone === total) { over = true; setTimeout(function () { end(true); }, DUR + 200); }
+    else if (tray.length >= TRAY) { over = true; setTimeout(function () { end(false); }, DUR + 200); }
   }
 
-  function put(it, s) {
-    s.filled = true; it.placed = true; it.slot = s;
-    setT(it, s.x, s.y, 0);
-    it.g.classList.add('placed');
-    it.g.removeAttribute('tabindex');
-    s.el.classList.add('filled');
-    setTimeout(function () { it.g.firstElementChild.classList.add('pop'); }, 380);
-    placed++;
-    $('tl-count').textContent = placed + ' / 6';
-    if (placed === 6) setTimeout(finish, 520);
-  }
-
-  // ---------- 시간 ----------
-  function start() {
-    if (t0) return;
-    t0 = Date.now();
-    timer = setInterval(function () { $('tl-time').textContent = fmt(Date.now() - t0); }, 250);
-  }
+  // ---------- 시간 / 결과 ----------
+  function start() { if (t0) return; t0 = Date.now(); timer = setInterval(function () { $('tl-time').textContent = fmt(Date.now() - t0); }, 250); }
   function stop() { clearInterval(timer); timer = 0; }
-
-  function finish() {
-    finished = true; stop();
-    var L = LEVELS[lv], ms = Date.now() - t0, key = 'sms-tidy-best-' + L.key;
-    var prev = parseInt(store(key), 10), isNew = !prev || ms < prev;
+  function end(win) {
+    stop();
+    var L = LEVELS[lv], ms = Date.now() - t0, key = 'sms-tidy2-best-' + L.key, prev = parseInt(store(key), 10), isNew = win && (!prev || ms < prev);
     if (isNew) store(key, String(ms));
-    doneSet[lv] = true; markTabs();
+    if (win) { doneSet[lv] = true; markTabs(); }
     $('tl-time').textContent = fmt(ms);
-    $('tl-best').textContent = fmt(isNew ? ms : prev);
+    if (isNew) $('tl-best').textContent = fmt(ms);
     $('tl-done-room').textContent = (lv + 1) + '. ' + L.en + ' · ' + L.ko;
-    $('tl-done-title').textContent = lv === 2 ? 'The lab is tidy.' : L.done;
-    $('tl-done-ko').textContent = lv === 2 ? '연구실 정리를 모두 마쳤습니다.' : L.doneKo;
+    $('tl-done-title').textContent = win ? (lv === 2 ? 'The lab is tidy.' : 'Room tidied.') : 'The tray is full.';
+    $('tl-done-ko').textContent = win ? (lv === 2 ? '연구실 정리를 모두 마쳤습니다.' : '정리를 마쳤습니다.') : '대기 칸 5개가 모두 찼습니다. 바구니에 들어갈 물건부터 골라 보세요.';
     $('tl-done-time').textContent = fmt(ms);
-    $('tl-done-moves').textContent = moves;
-    var bd = $('tl-done-best'); bd.textContent = isNew ? 'New' : fmt(prev); bd.classList.toggle('new', isNew);
-    $('tl-next').innerHTML = lv < 2 ? 'Next room<span class="ko">다음 단계</span>' : 'Start over<span class="ko">처음부터</span>';
+    $('tl-done-moves').textContent = gone + ' / ' + total;
+    var bd = $('tl-done-best'); bd.textContent = isNew ? 'New' : (prev ? fmt(prev) : '–'); bd.classList.toggle('new', !!isNew);
+    var nx = $('tl-next');
+    if (win) { nx.innerHTML = lv < 2 ? 'Next room<span class="ko">다음 단계</span>' : 'Start over<span class="ko">처음부터</span>'; nx.hidden = false; }
+    else nx.hidden = true;
+    $('tl-again').classList.toggle('tl-btn-main', !win);
+    $('tl-done-actions').classList.toggle('one', !win);
     $('tl-done').hidden = false;
-    $('tl-next').focus();
+    (win ? nx : $('tl-again')).focus();
   }
-
   function markTabs() {
-    Array.prototype.forEach.call(tabsEl.children, function (b, i) {
-      b.setAttribute('aria-selected', i === lv ? 'true' : 'false');
-      b.classList.toggle('is-done', !!doneSet[i]);
-    });
+    Array.prototype.forEach.call(tabsEl.children, function (b, i) { b.setAttribute('aria-selected', i === lv ? 'true' : 'false'); b.classList.toggle('is-done', !!doneSet[i]); });
   }
-
   function load(i) {
-    lv = i; placed = 0; moves = 0; t0 = 0; finished = false; stop();
-    $('tl-done').hidden = true;
-    $('tl-time').textContent = '0:00';
-    $('tl-count').textContent = '0 / 6';
-    var b = parseInt(store('sms-tidy-best-' + LEVELS[i].key), 10);
+    lv = i; tray = []; t0 = 0; over = false; stop();
+    $('tl-done').hidden = true; $('tl-time').textContent = '0:00';
+    var b = parseInt(store('sms-tidy2-best-' + LEVELS[i].key), 10);
     $('tl-best').textContent = b ? fmt(b) : '–';
-    markTabs();
-    build(); scatter();
-  }
-
-  // 화면 폭이 바뀌면 판 모양(가로 3열 / 세로 2열)을 바꾸고 위치를 다시 계산
-  function relayout() {
-    var w = stage.clientWidth < 640;
-    if (w === !wide) return;
-    wide = !w;
-    var state = items.map(function (it) { return it.placed ? slots.indexOf(it.slot) : -1; });
-    build();
-    state.forEach(function (si, k) {
-      if (si < 0) return;
-      var it = items[k], s = slots[si];
-      s.filled = true; it.placed = true; it.slot = s;
-      it.g.classList.add('drag'); setT(it, s.x, s.y, 0); it.g.classList.remove('drag');
-      it.g.classList.add('placed'); it.g.removeAttribute('tabindex'); s.el.classList.add('filled');
-    });
-    scatter();
+    markTabs(); frame(); items = []; heap(); drawBins();
+    $('tl-count').textContent = '0 / ' + total;
   }
 
   $('tl-reset').addEventListener('click', function () { load(lv); });
   $('tl-again').addEventListener('click', function () { load(lv); });
   $('tl-next').addEventListener('click', function () { load(lv < 2 ? lv + 1 : 0); });
-  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(relayout, 150); });
-
+  var rt; window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { var w = stage.clientWidth >= 640; if (w !== wide && !t0) { wide = w; load(lv); } }, 200);
+  });
   wide = stage.clientWidth >= 640;
   load(0);
 })();
