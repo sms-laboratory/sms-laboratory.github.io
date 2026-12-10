@@ -17,7 +17,7 @@ var SLIDES = [
         org: '<span class="nb">Department of Civil and Environmental Engineering,</span> <span class="nb">HANNAM UNIVERSITY</span>',
         advisor: 'Advisor: Prof. Min Kyoung KIM',
         items: [
-            { year: '2026', rank: '2nd', project: 'CATCH: Development of an All‑Season Smart Infrastructure System for Climate Disaster Response',
+            { year: '2026', rank: '2nd', project: 'Development of an All‑Season Smart Infrastructure System for Climate Disaster Response',
               projectKo: '<span class="nb">기후재난 대응을 위한</span> <span class="nb">사계절 스마트 인프라 시스템 개발</span>',
               team: '황상권, 권범준, 박수완, 임우진, 허승현',
               thumb: 'img/capstone-2026-thumb.webp', poster: 'img/capstone-2026-poster.webp' },
