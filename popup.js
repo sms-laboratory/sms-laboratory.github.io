@@ -5,18 +5,22 @@
 //   - "오늘 하루 보지 않기"를 누르면 그날은 다시 뜨지 않습니다.
 // ==========================================================
 var POPUP_ACTIVE = true;
-var POPUP_ID = 'home-2026-11b';
+var POPUP_ID = 'home-2026-12a';
 
 var SLIDES = [
-    {   // 캡스톤디자인 2년 연속 1위
+    {   // 캡스톤디자인 3년 연속 입상 (2024·2025 1위, 2026 2위)
         type: 'capstone',
-        streak: '2',
+        streak: '3',
         badge: 'Capstone Design Award',
-        title: '1st Place, Two Years Running',
-        titleKo: '<span class="nb">한남대학교 건설환경공학과</span> <span class="nb">캡스톤디자인 2년 연속 1위</span>',
+        title: '<span class="nb">On the Podium,</span> <span class="nb">Three Years Running</span>',
+        titleKo: '<span class="nb">한남대학교 건설환경공학과</span> <span class="nb">캡스톤디자인 3년 연속 입상</span>',
         org: '<span class="nb">Department of Civil and Environmental Engineering,</span> <span class="nb">HANNAM UNIVERSITY</span>',
         advisor: 'Advisor: Prof. Min Kyoung KIM',
         items: [
+            { year: '2026', rank: '2nd', project: 'CATCH: Development of an All‑Season Smart Infrastructure System for Climate Disaster Response',
+              projectKo: '<span class="nb">기후재난 대응을 위한</span> <span class="nb">사계절 스마트 인프라 시스템 개발</span>',
+              team: '황상권, 권범준, 박수완, 임우진, 허승현',
+              thumb: 'img/capstone-2026-thumb.webp', poster: 'img/capstone-2026-poster.webp' },
             { year: '2025', project: 'Design of an Urban Smart Hybrid Disaster Prevention System for Extreme Rainfall Response',
               projectKo: '<span class="nb">극한 호우 대응 도시형</span> <span class="nb">스마트 하이브리드 방재 시스템 설계</span>',
               team: '김경후, 김민재, 육찬솔, 이도희, 이재혁, 이환희',
@@ -111,7 +115,7 @@ var SLIDES = [
             return '<article class="np-card">' +
                 '<a class="np-poster" href="' + it.poster + '" target="_blank" rel="noopener" aria-label="' + it.year + ' 포스터 크게 보기">' +
                     '<img src="' + it.thumb + '" alt="' + it.year + ' 캡스톤디자인 포스터">' +
-                    '<span class="np-year"><b>1st</b>' + it.year + '</span>' +
+                    '<span class="np-year"><b' + (it.rank && it.rank !== '1st' ? ' class="is-2nd"' : '') + '>' + (it.rank || '1st') + '</b>' + it.year + '</span>' +
                     '<span class="np-zoom">View poster</span>' +
                 '</a>' +
                 '<p class="np-en">' + it.project + '</p>' +
@@ -129,7 +133,7 @@ var SLIDES = [
                     '<p class="np-org">' + s.org + '</p>' +
                 '</div>' +
             '</div>' +
-            '<div class="np-cards">' + cards + '</div>' +
+            '<div class="np-cards' + (s.items.length > 2 ? ' np-cards-3' : '') + '">' + cards + '</div>' +
             '<p class="np-advisor">' + s.advisor + '</p>' +
         '</div>';
     }

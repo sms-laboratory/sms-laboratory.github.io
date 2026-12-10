@@ -1098,3 +1098,8 @@
     .np-side { display: none; }
     .np-mini { display: inline-grid; place-items: center; }
 }
+
+/* 캡스톤 카드 3장 (2026 2위 추가) */
+.np-cards.np-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.np-year b.is-2nd { background: linear-gradient(140deg, #F4F6FA, #C9D1DD 50%, #8E9AAD); color: #233247; }
+@media (max-width: 680px) { .np-cards.np-cards-3 { grid-template-columns: 1fr; gap: 0; } }
