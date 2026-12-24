@@ -19,6 +19,12 @@ var SLIDES = [
             { ko: '삼안', en: 'SAMAN Corporation' },
             { ko: '동성엔지니어링', en: 'Dongsung Engineering' }
         ],
+        lab: [
+            { when: '2027', tag: 'SCI(E)', en: 'First-author paper, <em>Measurement</em>', ko: '1저자 논문' },
+            { when: '2025', tag: 'KCI', en: 'First-author paper, Journal of KOREC', ko: '한국건설순환자원학회 논문집 1저자' },
+            { when: '2024', tag: '1st', en: 'Capstone Design 1st Place, <span class="nb">AQUA FLEX BRIDGE</span>', ko: '캡스톤디자인 1위' },
+            { when: '2024', tag: 'Joined', en: '<span class="nb">B.S. researcher (2024.10),</span> <span class="nb">M.S. student (2025.03)</span>', ko: '학부연구생으로 합류, 석사과정 진학' }
+        ],
         link: 'members.html'
     },
     {   // 캡스톤디자인 3년 연속 입상 (2024·2025 1위, 2026 2위)
@@ -193,6 +199,10 @@ var SLIDES = [
                         '<p class="cr-co">' + h.ko + '</p><p class="cr-co-en">' + h.en + '</p>' +
                         '<p class="cr-role">' + h.roleKo + ' · ' + h.role + '</p></div>' +
                     '<div class="cr-offers"><p class="cr-label">Also offered<span>최종 합격</span></p><ul>' + offers + '</ul></div>' +
+                    '<div class="cr-lab"><p class="cr-label">At SMS Lab<span>연구실에서</span></p><ul>' + s.lab.map(function (l) {
+                        return '<li><span class="cr-when">' + l.when + '</span><span class="cr-tag' + (l.tag === 'KCI' ? ' is-kci' : l.tag === '1st' ? ' is-gold' : l.tag === 'Joined' ? ' is-plain' : '') + '">' + l.tag + '</span>' +
+                               '<span class="cr-txt">' + l.en + '<small>' + l.ko + '</small></span></li>';
+                    }).join('') + '</ul></div>' +
                 '</div>' +
             '</div>' +
             '<a class="np-more" href="' + s.link + '">Meet the members</a>' +
