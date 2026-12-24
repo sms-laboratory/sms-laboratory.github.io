@@ -5,9 +5,22 @@
 //   - "오늘 하루 보지 않기"를 누르면 그날은 다시 뜨지 않습니다.
 // ==========================================================
 var POPUP_ACTIVE = true;
-var POPUP_ID = 'home-2026-12a';
+var POPUP_ID = 'home-2026-12b';
 
 var SLIDES = [
+    {   // 취업 소식: 유성 (석사과정) 극동건설 입사, 삼안·동성엔지니어링 합격
+        type: 'career',
+        badge: 'Career News',
+        title: 'From the lab to the field.',
+        titleKo: '<span class="nb">유성 석사과정,</span> <span class="nb">극동건설 신입사원 채용</span>',
+        person: { name: 'Seong YU', ko: '유성', level: 'M.S. Student', levelKo: '석사과정', photo: 'img/Seong Yu.jpg' },
+        hired: { ko: '극동건설', en: 'Kukdong Engineering &amp; Construction', role: 'New hire', roleKo: '신입사원' },
+        offers: [
+            { ko: '삼안', en: 'SAMAN Corporation' },
+            { ko: '동성엔지니어링', en: 'Dongsung Engineering' }
+        ],
+        link: 'members.html'
+    },
     {   // 캡스톤디자인 3년 연속 입상 (2024·2025 1위, 2026 2위)
         type: 'capstone',
         streak: '3',
@@ -163,6 +176,28 @@ var SLIDES = [
             '</div>' +
         '</div>';
     }
+    function career(s) {
+        var p = s.person, h = s.hired;
+        var offers = s.offers.map(function (o) {
+            return '<li><span class="cr-check" aria-hidden="true"></span><b>' + o.ko + '</b><span>' + o.en + '</span></li>';
+        }).join('');
+        return '<div class="np-slide np-s-career">' +
+            '<span class="np-badge">' + s.badge + '</span>' +
+            '<h2>' + s.title + '</h2>' +
+            '<p class="np-ko">' + s.titleKo + '</p>' +
+            '<div class="cr-grid">' +
+                '<figure class="cr-who"><img src="' + p.photo + '" alt="' + p.ko + '" loading="lazy">' +
+                    '<figcaption><b>' + p.ko + '</b><span>' + p.name + '</span><em>' + p.levelKo + ' · ' + p.level + '</em></figcaption></figure>' +
+                '<div class="cr-body">' +
+                    '<div class="cr-hired"><p class="cr-label">Hired<span>입사 확정</span></p>' +
+                        '<p class="cr-co">' + h.ko + '</p><p class="cr-co-en">' + h.en + '</p>' +
+                        '<p class="cr-role">' + h.roleKo + ' · ' + h.role + '</p></div>' +
+                    '<div class="cr-offers"><p class="cr-label">Also offered<span>최종 합격</span></p><ul>' + offers + '</ul></div>' +
+                '</div>' +
+            '</div>' +
+            '<a class="np-more" href="' + s.link + '">Meet the members</a>' +
+        '</div>';
+    }
     function students(s) {
         function slot(p, kind) {
             var x = p.papers.filter(function (q) { return q.idx === kind; })[0];
@@ -277,7 +312,7 @@ var SLIDES = [
             '</ul>' +
         '</div>';
     }
-    var R = { capstone: capstone, join: join, students: students, project: project, explain: explain, yir: yir, awards: awards };
+    var R = { career: career, capstone: capstone, join: join, students: students, project: project, explain: explain, yir: yir, awards: awards };
 
     document.addEventListener('DOMContentLoaded', function () {
         var n = SLIDES.length;
