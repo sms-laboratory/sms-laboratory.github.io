@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="site-build" content="20261229181347">
+    <meta name="site-build" content="20261229193644">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SHARE-META -->
     <meta name="description" content="Members and alumni of SMS Laboratory, Hannam University. 연구실 구성원 소개.">
@@ -359,7 +359,8 @@
             letter-spacing: .03em;
         }
 
-        .members-page .alumni-period-sub { display: block; margin-top: 3px; color: #8592A3; font-size: .78em; font-weight: 500; white-space: nowrap; }
+        .members-page .alumni-period-multi { display: grid; grid-template-columns: auto auto; column-gap: 10px; row-gap: 3px; align-content: center; white-space: nowrap; }
+        .members-page .alumni-period-multi > span:nth-child(odd) { color: #9AA5B1; font-weight: 500; text-align: right; }
         .members-page .alumni-period {
             flex-shrink: 0;
             color: #7B8794;
@@ -389,6 +390,16 @@
                 font-size: .82rem;
                 text-align: left;
             }
+            .members-page .alumni-period-multi { justify-content: start; }
+            .members-page .alumni-period-multi > span:nth-child(odd) { text-align: left; }
+        }
+
+        /* 태블릿: 기간이 두 줄인 졸업생은 기간을 이름·소속 아래로 (소속이 잘게 꺾이지 않게) */
+        @media (min-width: 651px) and (max-width: 1099px) {
+            .members-page .alumni-list li:has(.alumni-period-multi) { display: grid; grid-template-columns: 54px 1fr; column-gap: 16px; align-items: center; }
+            .members-page .alumni-list li:has(.alumni-period-multi) .alumni-photo { grid-row: span 2; }
+            .members-page .alumni-period-multi { grid-column: 2; margin-top: 4px; justify-content: start; }
+            .members-page .alumni-period-multi > span:nth-child(odd) { text-align: left; }
         }
 
         /* 사진이 아직 없는 구성원: 이니셜 표시 */
@@ -834,7 +845,7 @@
                             <span class="alumni-role">M.S. Student</span>
                             <span class="alumni-now">Now: Kukdong Engineering &amp; Construction <span class="kr-name">(극동건설)</span></span>
                         </div>
-                        <span class="alumni-period">2025.03 ~ 2026.12<small class="alumni-period-sub">B.S. Researcher 2024.10 ~ 2025.02</small></span>
+                        <span class="alumni-period alumni-period-multi"><span>M.S. Student</span><span>2025.03 ~ 2026.12</span><span>B.S. Researcher</span><span>2024.10 ~ 2025.02</span></span>
                     </li>
 
                 </ul>
