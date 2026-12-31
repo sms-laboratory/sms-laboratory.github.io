@@ -20,7 +20,7 @@ var SLIDES = [
             { to: 3, label: 'Academic awards', ko: '학술상 수상' },
             { to: 3, unit: 'yrs', label: 'Capstone podium in a row', ko: '<span class="nb">캡스톤디자인</span> <span class="nb">3년 연속 입상</span>' },
             { to: 5, unit: 'yrs', label: '<span class="nb">New NRF project</span> launched', ko: '신진연구 5년 과제 착수' },
-            { to: 686, label: 'Total citations', ko: '누적 피인용 · Scopus' }
+            { to: 687, label: 'Total citations', ko: '누적 피인용 · Scopus' }
         ]
     },
     {   // 취업 소식: 유성 (석사과정) 극동건설 입사, 삼안·동성엔지니어링 합격
