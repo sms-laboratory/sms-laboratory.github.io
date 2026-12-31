@@ -1183,3 +1183,28 @@
 }
 .np-s-yir .is-hero .yir-chart { flex: 1; height: auto; min-height: 110px; margin-top: 18px; padding-top: 26px; }
 @media (max-width: 680px) { .np-s-yir .is-hero .yir-chart { flex: none; height: 120px; } }
+
+/* 2026 결산 카드: Goodbye 2026 · 글자 키움 */
+.np-s-yir { position: relative; isolation: isolate; }
+.np-s-yir::before { content: '2026'; position: absolute; right: -10px; top: -28px; z-index: -1; font-family: 'Bricolage Grotesque', sans-serif; font-size: 13rem; font-weight: 800; letter-spacing: -.06em; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .08); pointer-events: none; }
+.np-s-yir .yir-kick { font-size: .86rem; }
+.np-s-yir .yir-ko { font-size: 1.08rem; }
+.np-s-yir .yir-num { font-size: 3rem; }
+.np-s-yir .is-hero .yir-num { font-size: 4.6rem; }
+.np-s-yir .yir-lab { margin-top: 10px; font-size: 1.06rem; }
+.np-s-yir .is-hero .yir-lab { font-size: 1.18rem; }
+.np-s-yir .yir-lab-ko { margin-top: 3px; font-size: .9rem; }
+.np-s-yir .yir-bar b { font-size: .92rem; }
+.np-s-yir .yir-bar i { font-size: .86rem; }
+.yir-outro { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 2px; margin: 16px 0 0; }
+.yir-outro b { color: #fff; font-family: 'Bricolage Grotesque', 'Pretendard Variable', sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
+.yir-outro > span { color: #9FB4D3; font-size: .95rem; font-weight: 600; }
+@media (max-width: 680px) {
+  .np-s-yir::before { font-size: 8rem; top: -14px; }
+  .np-s-yir .yir-num { font-size: 2.4rem; }
+  .np-s-yir .is-hero .yir-num { font-size: 3.6rem; }
+  .np-s-yir .yir-lab { font-size: .98rem; }
+  .np-s-yir .yir-lab-ko { font-size: .84rem; }
+  .yir-outro { flex-direction: column; }
+}
+.np-s-yir h2 span { display: inline; }

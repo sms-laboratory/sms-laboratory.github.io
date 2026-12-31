@@ -5,21 +5,23 @@
 //   - "오늘 하루 보지 않기"를 누르면 그날은 다시 뜨지 않습니다.
 // ==========================================================
 var POPUP_ACTIVE = true;
-var POPUP_ID = 'home-2026-12c';
+var POPUP_ID = 'home-2026-12d';
 
 var SLIDES = [
     {   // 2026 마무리: 한 해 결산
         type: 'yir',
         kicker: 'Year in Review',
-        title: '2026, <span>in numbers.</span>',
-        titleKo: 'SMS 연구실의 2026년을 숫자로 돌아봅니다',
+        title: 'Goodbye, <span>2026.</span>',
+        titleKo: '<span class="nb">고마웠던 2026년,</span> <span class="nb">SMS 연구실의 한 해를</span> <span class="nb">숫자로 돌아봅니다</span>',
+        outro: '<span class="nb">Thank you for a remarkable year.</span> <span class="nb">See you in 2027.</span>',
+        outroKo: '함께해 주신 모든 분께 감사드립니다. 2027년에 또 만나요.',
         citations: { now: 245, prev: 107, year: 2026, label: 'Citations in 2026', ko: '2026년 피인용 · Scopus' },
         tiles: [
             { to: 9, label: 'Journal papers', ko: '학술지 논문 · <span class="nb">SCI(E) 5, KCI 4</span>' },
-            { to: 4, label: 'Student <span class="nb">first-author</span> papers', ko: '학생 1저자 논문' },
+            { to: 5, label: 'Student <span class="nb">first-author</span> papers', ko: '학생 1저자 학술지 논문' },
             { to: 3, label: 'Academic awards', ko: '학술상 수상' },
             { to: 3, unit: 'yrs', label: 'Capstone podium in a row', ko: '<span class="nb">캡스톤디자인</span> <span class="nb">3년 연속 입상</span>' },
-            { to: 5, unit: 'yrs', label: '<span class="nb">New NRF project</span> launched', ko: '신진연구 5년 과제 착수' },
+            { to: 5, unit: 'yrs', label: 'New NRF project launched', ko: '신진연구 5년 과제 착수' },
             { to: 687, label: 'Total citations', ko: '누적 피인용 · Scopus' }
         ]
     },
@@ -41,46 +43,6 @@ var SLIDES = [
             { when: '2024', tag: 'Joined', en: '<span class="nb">B.S. researcher (2024.10),</span> <span class="nb">M.S. student (2025.03)</span>', ko: '학부연구생으로 합류, 석사과정 진학' }
         ],
         link: 'members.html'
-    },
-    {   // 캡스톤디자인 3년 연속 입상 (2024·2025 1위, 2026 2위)
-        type: 'capstone',
-        streak: '3',
-        badge: 'Capstone Design Award',
-        title: '<span class="nb">On the Podium,</span> <span class="nb">Three Years Running</span>',
-        titleKo: '<span class="nb">한남대학교 건설환경공학과</span> <span class="nb">캡스톤디자인 3년 연속 입상</span>',
-        org: '<span class="nb">Department of Civil and Environmental Engineering,</span> <span class="nb">HANNAM UNIVERSITY</span>',
-        advisor: 'Advisor: Prof. Min Kyoung KIM',
-        items: [
-            { year: '2026', rank: '2nd', project: 'Development of an All‑Season Smart Infrastructure System for Climate Disaster Response',
-              projectKo: '<span class="nb">기후재난 대응을 위한</span> <span class="nb">사계절 스마트 인프라 시스템 개발</span>',
-              team: '황상권, 권범준, 박수완, 임우진, 허승현',
-              thumb: 'img/capstone-2026-thumb.webp', poster: 'img/capstone-2026-poster.webp' },
-            { year: '2025', project: 'Design of an Urban Smart Hybrid Disaster Prevention System for Extreme Rainfall Response',
-              projectKo: '<span class="nb">극한 호우 대응 도시형</span> <span class="nb">스마트 하이브리드 방재 시스템 설계</span>',
-              team: '김경후, 김민재, 육찬솔, 이도희, 이재혁, 이환희',
-              thumb: 'img/capstone-2025-thumb.webp', poster: 'img/capstone-2025-poster.webp' },
-            { year: '2024', project: 'AQUA FLEX BRIDGE', projectKo: '수위 변화 대응 차세대 스마트 교량',
-              team: '유성, 임용석, 이효열, 지성현, 조재성, 류태호, 강태규',
-              thumb: 'img/capstone-2024-thumb.webp', poster: 'img/capstone-2024-poster.webp' }
-        ]
-    },
-    {   // 1. 구성원 모집
-        type: 'join',
-        badge: 'Join SMS Lab',
-        title: 'Build smarter infrastructure with us.',
-        titleKo: 'SMS 연구실과 함께할 박사·석사과정생과 학부연구생을 모집합니다',
-        roles: [
-            { en: 'Ph.D. Students', ko: '박사과정' },
-            { en: 'M.S. Students', ko: '석사과정' },
-            { en: 'Undergraduate Researchers', ko: '학부연구생' }
-        ],
-        areas: [
-            { key: 'Make', en: 'Smart construction materials', ko: '스마트 건설재료 개발' },
-            { key: 'Sense', en: 'Self-sensing concrete and monitoring', ko: '자가감지 콘크리트·모니터링' },
-            { key: 'Restore', en: 'Repair and strengthening', ko: '보수보강 재료·기술' }
-        ],
-        email: 'mkkim9112@hnu.kr',
-        office: 'Prof. office Room 1004 · 교수 연구실 1004호'
     },
     {   // 2. 학생 1저자 논문 — 학생별로 묶어 이름·과정을 강조
         type: 'students',
@@ -107,18 +69,6 @@ var SLIDES = [
               ] }
         ]
     },
-    {   // 4. 신진연구 과제
-        type: 'project',
-        badge: 'New NRF Project',
-        title: 'Development of smart diagnostic technology for internal degradation and strength reduction in structures using self-sensing signal interpretation',
-        titleKo: '자기감지 신호해석을 활용한 구조물 내부 열화 및 강도저하 스마트 진단기술 개발',
-        start: '2026-03', end: '2031-02',
-        program: 'Early Career Research (Type B) · 신진연구(유형B)',
-        funder: 'Ministry of Science and ICT · 과학기술정보통신부',
-        role: 'Principal Investigator · 연구책임자',
-        tags: ['Self-sensing signal', 'Internal degradation', 'Strength reduction', 'Smart diagnosis'],
-        link: 'projects.html'
-    },
     {   // 3. 2026 수상
         type: 'awards',
         badge: 'Awards 2026',
@@ -137,6 +87,58 @@ var SLIDES = [
               paper: '비파괴 조사를 통한 단면복구공사의 보수재 타설 방법에 따른 성능 비교',
               image: 'img/award-2026-ksmi-presentation.webp' }
         ]
+    },
+    {   // 1. 구성원 모집
+        type: 'join',
+        badge: 'Join SMS Lab',
+        title: 'Build smarter infrastructure with us.',
+        titleKo: 'SMS 연구실과 함께할 박사·석사과정생과 학부연구생을 모집합니다',
+        roles: [
+            { en: 'Ph.D. Students', ko: '박사과정' },
+            { en: 'M.S. Students', ko: '석사과정' },
+            { en: 'Undergraduate Researchers', ko: '학부연구생' }
+        ],
+        areas: [
+            { key: 'Make', en: 'Smart construction materials', ko: '스마트 건설재료 개발' },
+            { key: 'Sense', en: 'Self-sensing concrete and monitoring', ko: '자가감지 콘크리트·모니터링' },
+            { key: 'Restore', en: 'Repair and strengthening', ko: '보수보강 재료·기술' }
+        ],
+        email: 'mkkim9112@hnu.kr',
+        office: 'Prof. office Room 1004 · 교수 연구실 1004호'
+    },
+    {   // 캡스톤디자인 3년 연속 입상 (2024·2025 1위, 2026 2위)
+        type: 'capstone',
+        streak: '3',
+        badge: 'Capstone Design Award',
+        title: '<span class="nb">On the Podium,</span> <span class="nb">Three Years Running</span>',
+        titleKo: '<span class="nb">한남대학교 건설환경공학과</span> <span class="nb">캡스톤디자인 3년 연속 입상</span>',
+        org: '<span class="nb">Department of Civil and Environmental Engineering,</span> <span class="nb">HANNAM UNIVERSITY</span>',
+        advisor: 'Advisor: Prof. Min Kyoung KIM',
+        items: [
+            { year: '2026', rank: '2nd', project: 'Development of an All‑Season Smart Infrastructure System for Climate Disaster Response',
+              projectKo: '<span class="nb">기후재난 대응을 위한</span> <span class="nb">사계절 스마트 인프라 시스템 개발</span>',
+              team: '황상권, 권범준, 박수완, 임우진, 허승현',
+              thumb: 'img/capstone-2026-thumb.webp', poster: 'img/capstone-2026-poster.webp' },
+            { year: '2025', project: 'Design of an Urban Smart Hybrid Disaster Prevention System for Extreme Rainfall Response',
+              projectKo: '<span class="nb">극한 호우 대응 도시형</span> <span class="nb">스마트 하이브리드 방재 시스템 설계</span>',
+              team: '김경후, 김민재, 육찬솔, 이도희, 이재혁, 이환희',
+              thumb: 'img/capstone-2025-thumb.webp', poster: 'img/capstone-2025-poster.webp' },
+            { year: '2024', project: 'AQUA FLEX BRIDGE', projectKo: '수위 변화 대응 차세대 스마트 교량',
+              team: '유성, 임용석, 이효열, 지성현, 조재성, 류태호, 강태규',
+              thumb: 'img/capstone-2024-thumb.webp', poster: 'img/capstone-2024-poster.webp' }
+        ]
+    },
+    {   // 4. 신진연구 과제
+        type: 'project',
+        badge: 'New NRF Project',
+        title: 'Development of smart diagnostic technology for internal degradation and strength reduction in structures using self-sensing signal interpretation',
+        titleKo: '자기감지 신호해석을 활용한 구조물 내부 열화 및 강도저하 스마트 진단기술 개발',
+        start: '2026-03', end: '2031-02',
+        program: 'Early Career Research (Type B) · 신진연구(유형B)',
+        funder: 'Ministry of Science and ICT · 과학기술정보통신부',
+        role: 'Principal Investigator · 연구책임자',
+        tags: ['Self-sensing signal', 'Internal degradation', 'Strength reduction', 'Smart diagnosis'],
+        link: 'projects.html'
     }
 ];
 
@@ -338,6 +340,7 @@ var SLIDES = [
                     '</div></li>' +
                 tiles +
             '</ul>' +
+            (s.outro ? '<p class="yir-outro"><b>' + s.outro + '</b><span>' + s.outroKo + '</span></p>' : '') +
         '</div>';
     }
     var R = { career: career, capstone: capstone, join: join, students: students, project: project, explain: explain, yir: yir, awards: awards };
