@@ -5,9 +5,24 @@
 //   - "오늘 하루 보지 않기"를 누르면 그날은 다시 뜨지 않습니다.
 // ==========================================================
 var POPUP_ACTIVE = true;
-var POPUP_ID = 'home-2026-12b';
+var POPUP_ID = 'home-2026-12c';
 
 var SLIDES = [
+    {   // 2026 마무리: 한 해 결산
+        type: 'yir',
+        kicker: 'Year in Review',
+        title: '2026, <span>in numbers.</span>',
+        titleKo: 'SMS 연구실의 2026년을 숫자로 돌아봅니다',
+        citations: { now: 245, prev: 107, year: 2026, label: 'Citations in 2026', ko: '2026년 피인용 · Scopus' },
+        tiles: [
+            { to: 9, label: 'Journal papers', ko: '학술지 논문 · <span class="nb">SCI(E) 5, KCI 4</span>' },
+            { to: 4, label: 'Student <span class="nb">first-author</span> papers', ko: '학생 1저자 논문' },
+            { to: 3, label: 'Academic awards', ko: '학술상 수상' },
+            { to: 3, unit: 'yrs', label: 'Capstone podium in a row', ko: '<span class="nb">캡스톤디자인</span> <span class="nb">3년 연속 입상</span>' },
+            { to: 5, unit: 'yrs', label: '<span class="nb">New NRF project</span> launched', ko: '신진연구 5년 과제 착수' },
+            { to: 686, label: 'Total citations', ko: '누적 피인용 · Scopus' }
+        ]
+    },
     {   // 취업 소식: 유성 (석사과정) 극동건설 입사, 삼안·동성엔지니어링 합격
         type: 'career',
         badge: 'Career News',
@@ -318,8 +333,8 @@ var SLIDES = [
                     '<div class="yir-num" data-to="' + c.now + '">0</div>' +
                     '<div class="yir-lab">' + c.label + '</div><div class="yir-lab-ko">' + c.ko + '</div>' +
                     '<div class="yir-chart" aria-hidden="true">' +
-                        '<div class="yir-bar" data-h="' + Math.round(c.prev / c.now * 100) + '"><b>' + c.prev + '</b><i>' + (new Date().getFullYear() - 1) + '</i></div>' +
-                        '<div class="yir-bar is-now" data-h="100"><b>' + c.now + '</b><i>' + new Date().getFullYear() + '</i></div>' +
+                        '<div class="yir-bar" data-h="' + Math.round(c.prev / c.now * 100) + '"><b>' + c.prev + '</b><i>' + (c.year - 1) + '</i></div>' +
+                        '<div class="yir-bar is-now" data-h="100"><b>' + c.now + '</b><i>' + c.year + '</i></div>' +
                     '</div></li>' +
                 tiles +
             '</ul>' +

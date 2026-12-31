@@ -1172,3 +1172,14 @@
 .st-n { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: #FBEBD2; color: #7A4C05; font-size: .66rem; font-weight: 800; }
 .st-plus { margin-left: 8px; color: #A0670B; font-style: normal; font-weight: 800; text-decoration: none; }
 .st-plus:hover { text-decoration: underline; }
+
+/* 2026 결산 카드: 타일 6개 (2열 × 3줄) + 왼쪽 큰 타일 */
+.np-s-yir .yir-tiles { flex: 1; grid-template-rows: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
+.np-s-yir .yir-tile.is-hero { grid-row: span 3; }
+.np-s-yir .yir-tile:not(.is-hero) { display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 680px) {
+  .np-s-yir .yir-tiles { flex: none; grid-template-rows: none; }
+  .np-s-yir .yir-tile.is-hero { grid-row: auto; }
+}
+.np-s-yir .is-hero .yir-chart { flex: 1; height: auto; min-height: 110px; margin-top: 18px; padding-top: 26px; }
+@media (max-width: 680px) { .np-s-yir .is-hero .yir-chart { flex: none; height: 120px; } }
