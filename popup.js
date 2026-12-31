@@ -77,6 +77,8 @@ var SLIDES = [
             { name: 'Gun Ho HA', ko: '하건호', level: 'M.S. Student', levelKo: '석사과정', photo: 'img/Gun Ho Ha.jpg?v=2',
               papers: [
                 { idx: 'SCI(E)', year: '2026', venue: 'Case Studies in Construction Materials', title: 'Capacitance-based self-sensing response of smart ultra-high-performance concrete under cyclic and monotonic compressive loading' },
+                { idx: 'KCI', year: '2026', venue: '한국건설순환자원학회 논문집', title: '염수 침지 환경에서 매트릭스 구성에 따른 콘크리트의 Nyquist plot 응답 특성' },
+                { idx: 'KCI', year: '2026', venue: '한국건설순환자원학회 논문집', title: '슬래그 기반 무시멘트 콘크리트의 염해 저항성 및 염화물 이동 특성에 대한 고찰' },
                 { idx: 'KCI', year: '2026', venue: '한국건설순환자원학회 논문집', title: '시멘트 기반 재료의 정전용량 기반 자기감지 거동 및 유전 분극 메커니즘' }
               ] },
             { name: 'Seong YU', ko: '유성', level: 'M.S. Student', levelKo: '석사과정', photo: 'img/Seong Yu.jpg',
@@ -210,10 +212,11 @@ var SLIDES = [
     }
     function students(s) {
         function slot(p, kind) {
-            var x = p.papers.filter(function (q) { return q.idx === kind; })[0];
+            var all = p.papers.filter(function (q) { return q.idx === kind; }), x = all[0], n = all.length;
             if (!x) return '<div class="st-slot is-empty"></div>';
-            return '<div class="st-slot"><p class="st-tag"><span class="st-idx' + (kind === 'KCI' ? ' is-kci' : '') + '">' + kind + '</span><span class="st-yr">' + x.year + '</span></p>' +
-                   '<p class="st-t">' + x.title + '</p><p class="st-v">' + x.venue + '</p></div>';
+            return '<div class="st-slot"><p class="st-tag"><span class="st-idx' + (kind === 'KCI' ? ' is-kci' : '') + '">' + kind + '</span><span class="st-yr">' + x.year + '</span>' +
+                   (n > 1 ? '<span class="st-n">' + n + ' papers · ' + n + '편</span>' : '') + '</p>' +
+                   '<p class="st-t">' + x.title + '</p><p class="st-v">' + x.venue + (n > 1 ? '<a class="st-plus" href="publications.html#domestic">+' + (n - 1) + ' more</a>' : '') + '</p></div>';
         }
         var cols = s.people.map(function (p) {
             return '<article class="st-card">' +

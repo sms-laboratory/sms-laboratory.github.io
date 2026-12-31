@@ -1167,3 +1167,8 @@
   .cr-lab li { grid-template-columns: 54px minmax(0, 1fr); row-gap: 4px; }
   .cr-lab .cr-txt { grid-column: 1 / -1; }
 }
+
+/* 학생 카드: 같은 등급 논문이 여러 편일 때 */
+.st-n { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: #FBEBD2; color: #7A4C05; font-size: .66rem; font-weight: 800; }
+.st-plus { margin-left: 8px; color: #A0670B; font-style: normal; font-weight: 800; text-decoration: none; }
+.st-plus:hover { text-decoration: underline; }
